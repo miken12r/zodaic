@@ -30,8 +30,9 @@ Feedback is welcome: take a screenshot in the app and tap **Share Beta Feedback*
 Built solo as a hands-on exploration of applied AI, with production-minded safeguards.
 
 - **AI pipeline.** Hourly news ingestion; Claude classifies each story into a sign, and
-  each sign's voice writes its take, with the model matched to the task (Haiku for
-  high-volume takes, Sonnet for classification). "Ask a voice" uses Claude's web search
+  each sign's voice writes its take, with the model matched to the task (Haiku for the
+  high-volume work: hourly classification, takes, and lens readings; Sonnet for one-off
+  link classification and daily Webstrology readings). "Ask a voice" uses Claude's web search
   tool to find fresh stories on any topic.
 - **AI guardrails.** The model decides the tone first, so stories about real harm get a
   respectful take instead of a lampoon. Facts must match the article, and only the voice's
@@ -63,10 +64,10 @@ zodaic/
 │   │       ├── home.tsx             # News: feed ranked by sign compatibility
 │   │       ├── takes.tsx            # Takes: persona-voiced headline/blurb feed
 │   │       ├── sites.tsx            # Sites: "Ask a voice" about a topic, or classify a pasted link
-│   │       ├── feed.tsx             # Webstrology: AI-generated compatibility reading
+│   │       ├── feed.tsx             # Webstrology: daily news-driven compatibility reading; Seek/Avoid open Ask a voice
 │   │       ├── discover.tsx         # Networking: find people, shared stories
 │   │       └── profile.tsx          # Birth date → sign, follow counts, feed settings
-│   ├── assets/                      # icon.png, splash.png, adaptive-icon.png — placeholders, swap for real branding
+│   ├── assets/                      # icon.png, splash.png, adaptive-icon.png — faceted-star app icon and splash
 │   └── src/
 │       ├── components/              # ShareCard, SignDetailModal, UserProfileSheet, VoicePicker, FeedSettings
 │       ├── constants/
