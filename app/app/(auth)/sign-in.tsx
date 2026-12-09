@@ -74,7 +74,7 @@ export default function SignInScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0d0d1a' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.container}>
       <Text style={styles.logo}>ZodAIc</Text>
-      <Text style={styles.tagline}>Find your place in the digital cosmos.</Text>
+      <Text style={styles.tagline}>The news, from 12 angles.</Text>
 
       <TextInput
         style={styles.input}
