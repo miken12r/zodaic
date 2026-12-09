@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
 import { supabase } from '@/lib/supabase'
 import { fetchWebstrologyReading, PortAilsResult, ReadingTopic } from '@/lib/api'
-import { SIGN_BY_ID, ZODAIC_SIGNS, dropThe } from '@/constants/signs'
+import { SIGN_BY_ID, ZODAIC_SIGNS, dropThe, toOutletNames } from '@/constants/signs'
 import { useFocusEffect, useRouter } from 'expo-router'
 import SignDetailModal from '@/components/SignDetailModal'
 
@@ -126,13 +126,13 @@ export default function PortAilsScreen() {
       <View style={styles.adviceCard}>
         <TouchableOpacity onPress={() => handleAdviceTap(portails.best_advice, portails.best_topic)}>
           <Text style={styles.adviceLabel}>✦ Seek</Text>
-          <Text style={styles.adviceText}>{portails.best_advice}</Text>
+          <Text style={styles.adviceText}>{toOutletNames(portails.best_advice)}</Text>
           <Text style={styles.adviceHint}>Ask a voice ›</Text>
         </TouchableOpacity>
         <View style={styles.adviseDivider} />
         <TouchableOpacity onPress={() => handleAdviceTap(portails.avoid_advice, portails.avoid_topic)}>
           <Text style={styles.adviceLabel}>✕ Avoid</Text>
-          <Text style={styles.adviceText}>{portails.avoid_advice}</Text>
+          <Text style={styles.adviceText}>{toOutletNames(portails.avoid_advice)}</Text>
           <Text style={styles.adviceHint}>Ask a voice ›</Text>
         </TouchableOpacity>
       </View>
@@ -153,7 +153,7 @@ export default function PortAilsScreen() {
                 <Text style={styles.scoreText}>{c.score}</Text>
               </View>
             </View>
-            <Text style={styles.reasoning}>{c.reasoning}</Text>
+            <Text style={styles.reasoning}>{toOutletNames(c.reasoning)}</Text>
             {c.example && (
               <Text style={styles.exampleSite} numberOfLines={1}>e.g. {c.example.title}</Text>
             )}
@@ -177,7 +177,7 @@ export default function PortAilsScreen() {
                 <Text style={styles.scoreText}>{c.score}</Text>
               </View>
             </View>
-            <Text style={styles.reasoning}>{c.reasoning}</Text>
+            <Text style={styles.reasoning}>{toOutletNames(c.reasoning)}</Text>
           </TouchableOpacity>
         )
       })}

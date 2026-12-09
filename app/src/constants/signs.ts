@@ -218,3 +218,29 @@ export const SIGN_BY_ID = Object.fromEntries(
 export function dropThe(name: string): string {
   return name.replace(/^The /, '')
 }
+
+// AI-written text (Webstrology, horoscopes, lens readings) still uses the original
+// sign names, which the app no longer shows. Swap them for outlet names at display
+// time: "The Enterprise's coverage" / "the Enterprise" -> "The Bottom Line Journal",
+// and a bare mid-sentence "Analyst" -> "Data Desk". A bare name at the start of a
+// sentence is left alone, since it is more likely an ordinary word ("Stream…").
+// Remove once the server prompts write outlet names.
+const LEGACY_WORDS = ZODAIC_SIGNS.map((s) => dropThe(s.legacy_name)).join('|')
+const LEGACY_WITH_ARTICLE = new RegExp(`\\b([Tt]he) (${LEGACY_WORDS})\\b`, 'g')
+const LEGACY_BARE = new RegExp(`(^|[.!?]\\s+)?\\b(${LEGACY_WORDS})\\b`, 'g')
+const SIGN_BY_LEGACY_WORD: Record<string, ZodaicSign> = Object.fromEntries(
+  ZODAIC_SIGNS.map((s) => [dropThe(s.legacy_name), s])
+)
+
+export function toOutletNames(text: string): string {
+  return text
+    .replace(LEGACY_WITH_ARTICLE, (_m, article: string, word: string) => {
+      const outlet = SIGN_BY_LEGACY_WORD[word].name
+      if (!outlet.startsWith('The ')) return outlet
+      return article === 'the' ? `the ${dropThe(outlet)}` : outlet
+    })
+    .replace(LEGACY_BARE, (m, sentenceStart: string | undefined, word: string, offset: number) => {
+      if (sentenceStart !== undefined || offset === 0) return m
+      return dropThe(SIGN_BY_LEGACY_WORD[word].name)
+    })
+}

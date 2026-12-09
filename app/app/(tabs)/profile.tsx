@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert 
 import { supabase } from '@/lib/supabase'
 import { Profile, UserSignAffinity, Horoscope } from '@/types'
 import { fetchUserAffinities, fetchHoroscope, generateHoroscope, fetchFollowCounts, deleteAccount } from '@/lib/api'
-import { SIGN_BY_ID } from '@/constants/signs'
+import { SIGN_BY_ID, toOutletNames } from '@/constants/signs'
 import FeedSettings from '@/components/FeedSettings'
 import OutletPicker from '@/components/OutletPicker'
 import { PERSONA_BY_SIGN_ID } from '@/constants/personas'
@@ -205,7 +205,7 @@ export default function ProfileScreen() {
           {horoscope && (
             <View style={styles.card}>
               <Text style={styles.label}>This Week's Reading</Text>
-              <Text style={styles.horoscopeText}>{horoscope.content}</Text>
+              <Text style={styles.horoscopeText}>{toOutletNames(horoscope.content)}</Text>
               <View style={styles.themes}>
                 {horoscope.themes.map((t) => (
                   <View key={t} style={styles.theme}>

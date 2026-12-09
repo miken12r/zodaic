@@ -4,7 +4,7 @@ import { ScrollView as GHScrollView } from 'react-native-gesture-handler'
 import { WebView } from 'react-native-webview'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { SIGN_BY_ID, dropThe } from '@/constants/signs'
+import { SIGN_BY_ID, dropThe, toOutletNames } from '@/constants/signs'
 import { PERSONA_BY_SIGN_ID, personaCredit } from '@/constants/personas'
 import { createShare, generateLens, extractArticle } from '@/lib/api'
 import { getOrGenerateSignTake } from '@/lib/signTakes'
@@ -204,7 +204,7 @@ export default function ArticleScreen() {
         })
         if (!cancelled) {
           lensRef.current = true
-          setLensText(text)
+          setLensText(outletLens(text))
         }
       } catch {
         // silent — user can retry by tapping the button
@@ -241,7 +241,7 @@ export default function ArticleScreen() {
         characteristics: parsed,
       })
       lensRef.current = true
-      setLensText(result)
+      setLensText(outletLens(result))
     } catch {
       Alert.alert('Error', 'Could not generate lens. Try again.')
       setLensVisible(false)
@@ -643,3 +643,8 @@ const styles = StyleSheet.create({
   lensDoneButtonDisabled: { opacity: 0.5 },
   lensDoneText: { color: '#fff', fontWeight: '700', fontSize: 15 },
 })
+
+// Lens readings are written with the original sign names; show outlet names.
+function outletLens(lens: { intro: string; bullets: string[] }): { intro: string; bullets: string[] } {
+  return { intro: toOutletNames(lens.intro), bullets: lens.bullets.map(toOutletNames) }
+}
