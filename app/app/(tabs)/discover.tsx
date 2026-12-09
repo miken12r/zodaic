@@ -121,7 +121,7 @@ export default function DiscoverScreen() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not logged in')
-      await createShare(user.id, 'sign_reading', result.id, `${result.title} is ${sign?.name} energy.`)
+      await createShare(user.id, 'sign_reading', result.id, `${result.title}, filed under ${sign?.name}.`)
       setShared(true)
     } catch {
       Alert.alert('Error', 'Could not share this reading.')

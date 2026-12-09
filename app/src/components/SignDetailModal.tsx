@@ -67,16 +67,16 @@ export default function SignDetailModal({ signId, onClose, inline }: Props) {
                 ))}
               </View>
 
-              {/* The persona is the sign's voice — a separate layer from the sign */}
+              {/* The persona is the outlet's opinion columnist */}
               {persona && (
                 <>
-                  <Text style={[styles.sectionLabel, styles.voiceLabel]}>Meet the voice</Text>
+                  <Text style={[styles.sectionLabel, styles.voiceLabel]}>Meet the columnist</Text>
                   <View style={styles.voiceRow}>
                     <Text style={styles.voiceAvatar}>{persona.avatar}</Text>
                     <View style={styles.headerText}>
-                      <Text style={[styles.voiceName, { color: sign.color }]}>{persona.displayName}</Text>
+                      <Text style={[styles.voiceName, { color: sign.color }]}>{persona.fullName}</Text>
                       <Text style={styles.voiceText}>
-                        Gives {sign.name} a personality in Hot Takes and sign views. {persona.voice}
+                        Writes {persona.column} for {sign.name}. {persona.voice}
                       </Text>
                     </View>
                   </View>

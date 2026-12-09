@@ -281,7 +281,7 @@ export default function ArticleScreen() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not logged in')
-      await createShare(user.id, 'sign_reading', contentId, `${title} is ${sign?.name} energy.`)
+      await createShare(user.id, 'sign_reading', contentId, `${title}, filed under ${sign?.name}.`)
       setShared(true)
     } catch {
       Alert.alert('Error', 'Could not share this article.')
@@ -498,7 +498,7 @@ export default function ArticleScreen() {
                 <Text style={styles.lensSheetSymbol}>{shownPersona?.avatar ?? shownSign?.symbol}</Text>
                 <View style={styles.takeSheetTitleBlock}>
                   <Text style={[styles.lensSheetTitle, { color: shownSign?.color ?? '#9b59b6' }]}>
-                    {shownPersona?.displayName ?? (shownSign ? dropThe(shownSign.name) : '')}
+                    {shownPersona?.fullName ?? (shownSign ? dropThe(shownSign.name) : '')}
                   </Text>
                   {shownPersona && shownSign ? <Text style={styles.takeSheetCredit}>{personaCredit(shownSign)}</Text> : null}
                 </View>

@@ -3,7 +3,8 @@ import { ZodaicSign } from '@/types'
 export const ZODAIC_SIGNS: ZodaicSign[] = [
   {
     id: 1,
-    name: 'The Catalyst',
+    name: 'The Flash Wire',
+    legacy_name: 'The Catalyst',
     slug: 'catalyst',
     traditional_analog: 'Aries',
     traditional_glyph: '♈',
@@ -19,7 +20,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 2,
-    name: 'The Archive',
+    name: 'The Standing Record',
+    legacy_name: 'The Archive',
     slug: 'archive',
     traditional_analog: 'Taurus',
     traditional_glyph: '♉',
@@ -35,7 +37,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 3,
-    name: 'The Stream',
+    name: 'The Feed Daily',
+    legacy_name: 'The Stream',
     slug: 'stream',
     traditional_analog: 'Gemini',
     traditional_glyph: '♊',
@@ -51,7 +54,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 4,
-    name: 'The Sanctuary',
+    name: 'Common Ground Weekly',
+    legacy_name: 'The Sanctuary',
     slug: 'sanctuary',
     traditional_analog: 'Cancer',
     traditional_glyph: '♋',
@@ -67,7 +71,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 5,
-    name: 'The Spotlight',
+    name: 'Marquee Tonight',
+    legacy_name: 'The Spotlight',
     slug: 'spotlight',
     traditional_analog: 'Leo',
     traditional_glyph: '♌',
@@ -83,7 +88,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 6,
-    name: 'The Analyst',
+    name: 'The Data Desk',
+    legacy_name: 'The Analyst',
     slug: 'analyst',
     traditional_analog: 'Virgo',
     traditional_glyph: '♍',
@@ -99,7 +105,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 7,
-    name: 'The Forum',
+    name: 'The Fair Hearing',
+    legacy_name: 'The Forum',
     slug: 'forum',
     traditional_analog: 'Libra',
     traditional_glyph: '♎',
@@ -115,7 +122,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 8,
-    name: 'The Depths',
+    name: 'Undercurrent',
+    legacy_name: 'The Depths',
     slug: 'depths',
     traditional_analog: 'Scorpio',
     traditional_glyph: '♏',
@@ -131,7 +139,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 9,
-    name: 'The Explorer',
+    name: 'Far Horizon Dispatch',
+    legacy_name: 'The Explorer',
     slug: 'explorer',
     traditional_analog: 'Sagittarius',
     traditional_glyph: '♐',
@@ -147,7 +156,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 10,
-    name: 'The Enterprise',
+    name: 'The Bottom Line Journal',
+    legacy_name: 'The Enterprise',
     slug: 'enterprise',
     traditional_analog: 'Capricorn',
     traditional_glyph: '♑',
@@ -163,7 +173,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 11,
-    name: 'The Network',
+    name: 'Open Commons',
+    legacy_name: 'The Network',
     slug: 'network',
     traditional_analog: 'Aquarius',
     traditional_glyph: '♒',
@@ -179,7 +190,8 @@ export const ZODAIC_SIGNS: ZodaicSign[] = [
   },
   {
     id: 12,
-    name: 'The Dream',
+    name: 'The Muse Review',
+    legacy_name: 'The Dream',
     slug: 'dream',
     traditional_analog: 'Pisces',
     traditional_glyph: '♓',

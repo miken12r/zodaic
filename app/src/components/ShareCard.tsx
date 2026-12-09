@@ -37,7 +37,7 @@ export default function ShareCard({ share, onPress, onPressSign, onPressUser, sh
 
   // Article shares carry an auto-generated "<title> is <sign> energy." message that
   // only repeats the title — show the message only when it says something else.
-  const autoMessage = contentItem && sign ? `${contentItem.title} is ${sign.name} energy.` : null
+  const autoMessage = contentItem && sign ? `${contentItem.title}, filed under ${sign.name}.` : null
   const message = share.message && share.message !== autoMessage ? share.message : null
 
   const title = isTake && share.sign_take ? share.sign_take.headline : contentItem?.title

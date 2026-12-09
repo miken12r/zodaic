@@ -93,7 +93,7 @@ export default function SitesScreen() {
     let saved = false
     if (userId) {
       try {
-        await saveArticleToFeed(userId, item.id, `${item.title} is ${SIGN_BY_ID[item.zodaic_sign_id]?.name} energy.`)
+        await saveArticleToFeed(userId, item.id, `${item.title}, filed under ${SIGN_BY_ID[item.zodaic_sign_id]?.name}.`)
         saved = true
       } catch (e) {
         console.warn('[Sites] auto-save to feed failed', e)
@@ -303,7 +303,7 @@ export default function SitesScreen() {
                       onSelect={(id) => { setAskSignId(id); setAskResult(null) }}
                       userSignId={userSignId}
                     />
-                    <Text style={styles.askCredit}>{askName} · {personaCredit(askSign)}</Text>
+                    <Text style={styles.askCredit}>{askPersonaInfo?.fullName ?? askName} · {personaCredit(askSign)}</Text>
                     <View style={styles.inputRow}>
                       <TextInput
                         style={styles.input}

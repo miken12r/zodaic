@@ -74,7 +74,7 @@ export default function PortAilsScreen() {
   // own) and leave the search for them to type.
   function handleAdviceTap(advice: string, topic: ReadingTopic | null) {
     const signId = topic?.sign_id
-      ?? ZODAIC_SIGNS.find((s) => advice.includes(s.name) || advice.includes(dropThe(s.name)))?.id
+      ?? ZODAIC_SIGNS.find((s) => advice.includes(s.legacy_name) || advice.includes(dropThe(s.legacy_name)))?.id
       ?? primarySignId
     if (!signId) return
     router.push({ pathname: '/(tabs)/sites', params: { askSignId: String(signId), askQuery: topic?.query ?? '' } })
