@@ -4,14 +4,13 @@ import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '@/lib/supabase'
 import { deleteAccount } from '@/lib/api'
-import { SIGN_BY_ID } from '@/constants/signs'
+import OutletPicker from '@/components/OutletPicker'
 import {
-  DATE_FORMAT, toDisplayDate, toISODate, getZodaicSignId,
-  validateUsername, validateDisplayName, validateBirthDate, profileSaveErrorMessage,
+  validateUsername, validateDisplayName, validateHomeOutlet, profileSaveErrorMessage,
 } from '@/lib/profileFields'
 import { notifyProfileCompleted } from '@/lib/profileStatus'
 
-// First-run setup: username, display name, and birth date are required before
+// First-run setup: username, display name, and home outlet are required before
 // using the app (the root layout routes incomplete profiles here). Nothing is
 // verified beyond format. Sign out / delete account stay reachable because a
 // user who never finishes setup can't get to the Profile tab.
@@ -20,44 +19,39 @@ export default function SetupScreen() {
   const insets = useSafeAreaInsets()
   const [username, setUsername] = useState('')
   const [displayName, setDisplayName] = useState('')
-  const [birthDate, setBirthDate] = useState('')
-  const [errors, setErrors] = useState({ username: '', displayName: '', birthDate: '' })
+  const [outletId, setOutletId] = useState<number | null>(null)
+  const [errors, setErrors] = useState({ username: '', displayName: '', outlet: '' })
   const [saving, setSaving] = useState(false)
 
   // Prefill anything already saved (e.g. a username from an older build).
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return
-      const { data } = await supabase.from('profiles').select('username, display_name, birth_date').eq('id', user.id).single()
+      const { data } = await supabase.from('profiles').select('username, display_name, primary_zodaic_sign_id').eq('id', user.id).single()
       if (!data) return
       setUsername(data.username ?? '')
       setDisplayName(data.display_name ?? '')
-      setBirthDate(toDisplayDate(data.birth_date ?? ''))
+      setOutletId(data.primary_zodaic_sign_id ?? null)
     })
   }, [])
-
-  const previewSignId = validateBirthDate(birthDate) ? null : getZodaicSignId(toISODate(birthDate.trim()))
-  const previewSign = previewSignId ? SIGN_BY_ID[previewSignId] : null
 
   async function save() {
     const next = {
       username: validateUsername(username),
       displayName: validateDisplayName(displayName),
-      birthDate: validateBirthDate(birthDate),
+      outlet: validateHomeOutlet(outletId),
     }
     setErrors(next)
-    if (next.username || next.displayName || next.birthDate) return
+    if (next.username || next.displayName || next.outlet) return
 
     setSaving(true)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setSaving(false); return }
-    const isoDate = toISODate(birthDate.trim())
     const { error } = await supabase.from('profiles').upsert({
       id: user.id,
       username,
       display_name: displayName.trim(),
-      birth_date: isoDate,
-      primary_zodaic_sign_id: getZodaicSignId(isoDate),
+      primary_zodaic_sign_id: outletId,
     })
     setSaving(false)
     if (error) {
@@ -88,7 +82,7 @@ export default function SetupScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>Set up your profile</Text>
-        <Text style={styles.subtitle}>Three quick things so friends can find you and the voices know your sign.</Text>
+        <Text style={styles.subtitle}>Three quick things: how friends find you, and which outlet's take leads your news.</Text>
 
         <View style={styles.card}>
           <Text style={styles.label}>Username</Text>
@@ -115,24 +109,10 @@ export default function SetupScreen() {
           />
           {errors.displayName ? <Text style={styles.fieldError}>{errors.displayName}</Text> : <Text style={styles.hint}>Shown on your shares and profile.</Text>}
 
-          <Text style={styles.label}>Birth Date</Text>
-          <TextInput
-            style={[styles.input, errors.birthDate ? styles.inputError : {}]}
-            value={birthDate}
-            onChangeText={(v) => { setBirthDate(v); if (errors.birthDate) setErrors((e) => ({ ...e, birthDate: validateBirthDate(v) })) }}
-            placeholder={DATE_FORMAT}
-            placeholderTextColor="#555"
-            keyboardType="numbers-and-punctuation"
-          />
-          {errors.birthDate
-            ? <Text style={styles.fieldError}>{errors.birthDate}</Text>
-            : <Text style={styles.hint}>Enter as {DATE_FORMAT}. Sets your digital sign; never shown to others.</Text>}
-
-          {previewSign && (
-            <Text style={[styles.signPreview, { color: previewSign.color }]}>
-              {previewSign.symbol} You're {previewSign.name} · Digital {previewSign.traditional_analog} {previewSign.traditional_glyph}
-            </Text>
-          )}
+          <Text style={styles.label}>Home Outlet</Text>
+          <Text style={styles.outletIntro}>Which paper do you want on your doorstep? It ranks your News feed and picks your go-to columnist. You can change it anytime in Profile.</Text>
+          <OutletPicker selectedId={outletId} onSelect={(id) => { setOutletId(id); setErrors((e) => ({ ...e, outlet: '' })) }} />
+          {errors.outlet ? <Text style={[styles.fieldError, styles.outletError]}>{errors.outlet}</Text> : <View style={styles.outletSpacer} />}
 
           <TouchableOpacity style={[styles.saveButton, saving && styles.saveButtonDisabled]} onPress={save} disabled={saving}>
             <Text style={styles.saveButtonText}>{saving ? 'Saving…' : 'Continue'}</Text>
@@ -172,7 +152,9 @@ const styles = StyleSheet.create({
   inputError: { borderColor: '#e74c3c' },
   hint: { color: '#555', fontSize: 12, marginTop: -12, marginBottom: 16 },
   fieldError: { color: '#e74c3c', fontSize: 12, marginTop: -12, marginBottom: 16 },
-  signPreview: { fontSize: 14, fontWeight: '700', marginBottom: 16 },
+  outletIntro: { color: '#888', fontSize: 13, lineHeight: 19, marginBottom: 12 },
+  outletError: { marginTop: 8 },
+  outletSpacer: { height: 16 },
   saveButton: { backgroundColor: '#9b59b6', borderRadius: 12, padding: 14, alignItems: 'center' },
   saveButtonDisabled: { opacity: 0.4 },
   saveButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },

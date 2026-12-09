@@ -205,7 +205,7 @@ export default function HomeScreen() {
     <>
       <Text style={styles.title}>Sign Talk</Text>
       <TouchableOpacity style={styles.headerRow} onPress={() => router.push('/(tabs)/profile')}>
-        <Text style={styles.headerLabel}>Your sign: </Text>
+        <Text style={styles.headerLabel}>Home outlet: </Text>
         {primarySign ? (
           <>
             <Text style={styles.headerSymbol}>{primarySign.symbol}</Text>
@@ -217,7 +217,7 @@ export default function HomeScreen() {
       </TouchableOpacity>
       <View style={styles.headerSubtitleRow}>
         <Text style={styles.headerSubtitle}>
-          {primarySign ? 'Stories ranked by your sign compatibility' : 'Showing trending stories across all signs'}
+          {primarySign ? `Stories ranked for ${primarySign.name} readers` : 'Showing trending stories from every outlet'}
         </Text>
         {primarySign && (
           <TouchableOpacity onPress={() => setExplainerVisible(true)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -247,9 +247,9 @@ export default function HomeScreen() {
   const renderListHeader = () => (
     !primarySign ? (
       <TouchableOpacity style={styles.setupBanner} onPress={() => router.push('/(tabs)/profile')}>
-        <Text style={styles.setupBannerTitle}>✦ Discover your digital sign</Text>
+        <Text style={styles.setupBannerTitle}>✦ Pick your home outlet</Text>
         <Text style={styles.setupBannerBody}>
-          Add your birth date to unlock a personalized feed ranked by your sign's compatibility.
+          Choose the outlet whose take you want first, and your feed is ranked to match.
         </Text>
         <Text style={styles.setupBannerCta}>Set up profile →</Text>
       </TouchableOpacity>
@@ -377,10 +377,10 @@ export default function HomeScreen() {
             <View style={[styles.explainerSheet, primarySign ? { borderTopColor: primarySign.color } : {}]}>
               <Text style={styles.explainerTitle}>How your feed works</Text>
               <Text style={styles.explainerBody}>
-                Every story in your feed is classified into one of the 12 ZodAIc signs based on its content and energy.
+                Every story is filed under one of 12 outlets, based on what it covers and how it's told.
               </Text>
               <Text style={styles.explainerBody}>
-                Stories are ranked by how compatible each sign is with yours — so content that resonates with {primarySign?.name} energy rises to the top.
+                Stories are ranked by how well each outlet fits {primarySign?.name}, your home outlet, so the coverage its readers would pick rises to the top.
               </Text>
               <Text style={styles.explainerBody}>
                 Tap any sign badge on a story to learn more about that sign. Use the filter to focus on specific signs.

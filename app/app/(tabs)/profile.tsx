@@ -5,20 +5,21 @@ import { Profile, UserSignAffinity, Horoscope } from '@/types'
 import { fetchUserAffinities, fetchHoroscope, generateHoroscope, fetchFollowCounts, deleteAccount } from '@/lib/api'
 import { SIGN_BY_ID } from '@/constants/signs'
 import FeedSettings from '@/components/FeedSettings'
+import OutletPicker from '@/components/OutletPicker'
+import { PERSONA_BY_SIGN_ID } from '@/constants/personas'
 import {
-  DATE_FORMAT, toDisplayDate, toISODate, getZodaicSignId,
-  validateUsername, validateDisplayName, validateBirthDate, profileSaveErrorMessage,
+  validateUsername, validateDisplayName, profileSaveErrorMessage,
 } from '@/lib/profileFields'
 
 export default function ProfileScreen() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [username, setUsername] = useState('')
   const [displayName, setDisplayName] = useState('')
-  const [birthDate, setBirthDate] = useState('')
+  const [outletId, setOutletId] = useState<number | null>(null)
+  const [pickingOutlet, setPickingOutlet] = useState(false)
   const [saving, setSaving] = useState(false)
   const [usernameError, setUsernameError] = useState('')
   const [displayNameError, setDisplayNameError] = useState('')
-  const [birthDateError, setBirthDateError] = useState('')
   const [affinities, setAffinities] = useState<UserSignAffinity[]>([])
   const [horoscope, setHoroscope] = useState<Horoscope | null>(null)
   const [followCounts, setFollowCounts] = useState<{ followers: number; following: number } | null>(null)
@@ -36,7 +37,7 @@ export default function ProfileScreen() {
         setProfile(data)
         setUsername(data.username ?? '')
         setDisplayName(data.display_name ?? '')
-        setBirthDate(toDisplayDate(data.birth_date ?? ''))
+        setOutletId(data.primary_zodaic_sign_id ?? null)
         if (data.primary_zodaic_sign_id) {
           let h = await fetchHoroscope(data.primary_zodaic_sign_id)
           if (!h) h = await generateHoroscope(data.primary_zodaic_sign_id, 'weekly')
@@ -53,26 +54,21 @@ export default function ProfileScreen() {
   }
 
   async function saveProfile() {
-    // All three fields are required (see profileFields.ts).
+    // All three fields are required (see profileFields.ts); the outlet always has a value here.
     const err = validateUsername(username)
     const nameErr = validateDisplayName(displayName)
-    const dateErr = validateBirthDate(birthDate)
     setUsernameError(err)
     setDisplayNameError(nameErr)
-    setBirthDateError(dateErr)
-    if (err || nameErr || dateErr) return
+    if (err || nameErr) return
     setSaving(true)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setSaving(false); return }
 
-    const isoDate = toISODate(birthDate.trim())
-    const primary_zodaic_sign_id = getZodaicSignId(isoDate)
     const { error } = await supabase.from('profiles').upsert({
       id: user.id,
       username,
       display_name: displayName.trim(),
-      birth_date: isoDate,
-      ...(primary_zodaic_sign_id ? { primary_zodaic_sign_id } : {}),
+      ...(outletId ? { primary_zodaic_sign_id: outletId } : {}),
     })
 
     if (error) {
@@ -84,7 +80,8 @@ export default function ProfileScreen() {
         setProfile(updated)
         setUsername(updated.username ?? '')
         setDisplayName(updated.display_name ?? '')
-        setBirthDate(toDisplayDate(updated.birth_date ?? ''))
+        setOutletId(updated.primary_zodaic_sign_id ?? null)
+        setPickingOutlet(false)
         if (updated.primary_zodaic_sign_id && updated.primary_zodaic_sign_id !== profile?.primary_zodaic_sign_id) {
           let h = await fetchHoroscope(updated.primary_zodaic_sign_id)
           if (!h) h = await generateHoroscope(updated.primary_zodaic_sign_id, 'weekly')
@@ -124,6 +121,8 @@ export default function ProfileScreen() {
   }
 
   const primarySign = profile?.primary_zodaic_sign_id ? SIGN_BY_ID[profile.primary_zodaic_sign_id] : null
+  const outletSign = outletId ? SIGN_BY_ID[outletId] : null
+  const outletPersona = outletId ? PERSONA_BY_SIGN_ID[outletId] : null
 
   return (
     <View style={styles.screen}>
@@ -172,17 +171,20 @@ export default function ProfileScreen() {
         />
         {displayNameError ? <Text style={styles.fieldError}>{displayNameError}</Text> : null}
 
-        <Text style={styles.label}>Birth Date</Text>
-        <TextInput
-          style={[styles.input, birthDateError ? styles.inputError : {}]}
-          value={birthDate}
-          onChangeText={(v) => { setBirthDate(v); if (birthDateError) setBirthDateError(validateBirthDate(v)) }}
-          placeholder={DATE_FORMAT}
-          placeholderTextColor="#555"
-          keyboardType="numbers-and-punctuation"
-        />
-        {birthDateError ? <Text style={styles.fieldError}>{birthDateError}</Text> : null}
-        <Text style={styles.hint}>Enter as {DATE_FORMAT}. Used to calculate your digital zodiac sign.</Text>
+        <Text style={styles.label}>Home Outlet</Text>
+        {outletSign && !pickingOutlet ? (
+          <TouchableOpacity style={[styles.outletCurrent, { borderColor: outletSign.color }]} onPress={() => setPickingOutlet(true)}>
+            <Text style={styles.outletSymbol}>{outletSign.symbol}</Text>
+            <View style={styles.outletText}>
+              <Text style={[styles.outletName, { color: outletSign.color }]}>{outletSign.name}</Text>
+              {outletPersona ? <Text style={styles.outletColumnist}>{outletPersona.fullName} · {outletPersona.column}</Text> : null}
+            </View>
+            <Text style={styles.outletChange}>Change</Text>
+          </TouchableOpacity>
+        ) : (
+          <OutletPicker selectedId={outletId} onSelect={setOutletId} />
+        )}
+        <Text style={[styles.hint, styles.outletHint]}>Ranks your News feed and picks your go-to columnist.</Text>
 
         <TouchableOpacity style={[styles.saveButton, (saving || !!usernameError) && styles.saveButtonDisabled]} onPress={saveProfile} disabled={saving || !!usernameError}>
           <Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Profile'}</Text>
@@ -282,6 +284,13 @@ const styles = StyleSheet.create({
   saveButtonDisabled: { opacity: 0.4 },
   saveButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   inputError: { borderColor: '#e74c3c' },
+  outletCurrent: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: '#0d0d1a' },
+  outletSymbol: { fontSize: 24 },
+  outletText: { flex: 1 },
+  outletName: { fontSize: 15, fontWeight: '700' },
+  outletColumnist: { color: '#aaa', fontSize: 12, marginTop: 2 },
+  outletChange: { color: '#9b59b6', fontSize: 13, fontWeight: '600' },
+  outletHint: { marginTop: 8 },
   fieldError: { color: '#e74c3c', fontSize: 12, marginTop: -12, marginBottom: 16 },
   cosmosSection: { marginTop: 8 },
   cosmosTitle: { fontSize: 20, fontWeight: '800', color: '#fff', marginBottom: 16 },
