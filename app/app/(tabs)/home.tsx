@@ -203,7 +203,7 @@ export default function HomeScreen() {
 
   const renderFixedHeader = () => (
     <>
-      <Text style={styles.title}>Sign Talk</Text>
+      <Text style={styles.title}>Top Stories</Text>
       <TouchableOpacity style={styles.headerRow} onPress={() => router.push('/(tabs)/profile')}>
         <Text style={styles.headerLabel}>Home outlet: </Text>
         {primarySign ? (
@@ -229,10 +229,10 @@ export default function HomeScreen() {
       <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
         <Text style={styles.filterButtonText}>
           {filterSignIds.size === 0
-            ? 'All Signs'
+            ? 'All Outlets'
             : filterSignIds.size === 1
             ? SIGN_BY_ID[[...filterSignIds][0]]?.name
-            : `${filterSignIds.size} Signs`}
+            : `${filterSignIds.size} Outlets`}
         </Text>
         {filterSignIds.size > 0 && (
           <TouchableOpacity onPress={() => setFilterSignIds(new Set())} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -332,7 +332,7 @@ export default function HomeScreen() {
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#9b59b6" size="large" />
-        <Text style={styles.loadingText}>Aligning the digital stars...</Text>
+        <Text style={styles.loadingText}>Checking the wires...</Text>
       </View>
     )
   }
@@ -352,7 +352,7 @@ export default function HomeScreen() {
             <View style={styles.empty}>
               <Text style={styles.emptyText}>
                 {primarySign
-                  ? 'No content for this sign yet — try another or pull to refresh.'
+                  ? 'No stories from this outlet yet — try another or pull to refresh.'
                   : 'No trending content yet — check back soon.'}
               </Text>
             </View>
@@ -383,7 +383,7 @@ export default function HomeScreen() {
                 Stories are ranked by how well each outlet fits {primarySign?.name}, your home outlet, so the coverage its readers would pick rises to the top.
               </Text>
               <Text style={styles.explainerBody}>
-                Tap any sign badge on a story to learn more about that sign. Use the filter to focus on specific signs.
+                Tap any outlet on a story to learn more about it. Use the filter to focus on specific outlets.
               </Text>
               <TouchableOpacity style={[styles.explainerButton, { backgroundColor: primarySign?.color ?? '#9b59b6' }]} onPress={() => setExplainerVisible(false)}>
                 <Text style={styles.explainerButtonText}>Got it</Text>
@@ -398,7 +398,7 @@ export default function HomeScreen() {
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
           <View style={styles.modalSheet}>
             <View style={styles.modalTitleRow}>
-              <Text style={styles.modalTitle}>Filter by Sign</Text>
+              <Text style={styles.modalTitle}>Filter by Outlet</Text>
               <View style={styles.modalTitleRight}>
                 <TouchableOpacity style={styles.sortToggle} onPress={() => setFilterSortOrder((o) => o === 'desc' ? 'asc' : 'desc')}>
                   <Text style={styles.sortToggleText}>{filterSortOrder === 'desc' ? 'Best → Worst' : 'Worst → Best'}</Text>
@@ -412,7 +412,7 @@ export default function HomeScreen() {
                 onPress={() => setFilterSignIds(new Set())}
               >
                 <Text style={styles.modalSymbol}>✦</Text>
-                <Text style={styles.modalSignName}>All Signs</Text>
+                <Text style={styles.modalSignName}>All Outlets</Text>
                 {filterSignIds.size === 0 && <Text style={styles.modalCheck}>✓</Text>}
               </TouchableOpacity>
 
@@ -432,7 +432,7 @@ export default function HomeScreen() {
                   <Text style={styles.modalSymbol}>{primarySign.symbol}</Text>
                   <Text style={[styles.modalSignName, { color: primarySign.color }]}>{primarySign.name.replace('The ', '')}</Text>
                   <View style={styles.modalScoreRow}>
-                    <Text style={styles.modalYourSign}>your sign</Text>
+                    <Text style={styles.modalYourSign}>home outlet</Text>
                   </View>
                   <TouchableOpacity onPress={() => setSelectedSignId(primarySign.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Text style={styles.modalInfo}>ⓘ</Text>

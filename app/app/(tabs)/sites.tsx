@@ -368,7 +368,7 @@ export default function SitesScreen() {
                   </>
                 ) : (
                   <>
-                    <Text style={styles.subtitle}>Enter any URL to reveal its ZodAIc sign.</Text>
+                    <Text style={styles.subtitle}>Paste any link to see which outlet it belongs to.</Text>
                     <View style={styles.inputRow}>
                       <TextInput
                         style={styles.input}
@@ -389,7 +389,7 @@ export default function SitesScreen() {
                     {classifyLoading && (
                       <View style={styles.loadingCard}>
                         <ActivityIndicator color="#9b59b6" size="large" />
-                        <Text style={styles.loadingText}>Reading the digital stars...</Text>
+                        <Text style={styles.loadingText}>Checking the wires...</Text>
                       </View>
                     )}
                   </>

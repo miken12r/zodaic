@@ -95,7 +95,7 @@ export function useSignTakeSharing() {
         ) : null}
         <Text style={styles.shareCardBlurb}>{sharing.content.body}</Text>
         <View style={styles.shareCardFooter}>
-          <Text style={styles.shareCardFooterText}>ZodAIc · your horoscope has opinions</Text>
+          <Text style={styles.shareCardFooterText}>ZodAIc · the news, from 12 angles</Text>
           <Text style={styles.shareCardFooterUrl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {sharing.content.url}
           </Text>

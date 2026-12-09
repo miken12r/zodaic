@@ -35,7 +35,6 @@ export default function SignDetailModal({ signId, onClose, inline }: Props) {
                 <Text style={styles.symbol}>{sign.symbol}</Text>
                 <View style={styles.headerText}>
                   <Text style={[styles.name, { color: sign.color }]}>{sign.name}</Text>
-                  <Text style={styles.analog}>Digital {sign.traditional_analog} {sign.traditional_glyph}</Text>
                   <View style={styles.elementRow}>
                     <Text style={styles.element}>
                       {ELEMENT_SYMBOLS[sign.element]} {sign.element.charAt(0).toUpperCase() + sign.element.slice(1)}
@@ -52,10 +51,6 @@ export default function SignDetailModal({ signId, onClose, inline }: Props) {
 
               {/* Description */}
               <Text style={styles.description}>{sign.description}</Text>
-
-              {/* Why this zodiac sign */}
-              <Text style={styles.sectionLabel}>Why {sign.traditional_analog}?</Text>
-              <Text style={styles.description}>{sign.traditional_reason}</Text>
 
               {/* Characteristics */}
               <Text style={styles.sectionLabel}>Characteristics</Text>
@@ -82,6 +77,11 @@ export default function SignDetailModal({ signId, onClose, inline }: Props) {
                   </View>
                 </>
               )}
+
+              {/* Zodiac lives only in Webstrology now; one quiet line here links the two. */}
+              <Text style={styles.horoscopeNote}>
+                In the horoscope corner: {sign.traditional_analog} {sign.traditional_glyph}
+              </Text>
             </ScrollView>
           </View>
         </TouchableOpacity>
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   symbol: { fontSize: 48, marginRight: 16 },
   headerText: { flex: 1 },
   name: { fontSize: 22, fontWeight: '800', marginBottom: 2 },
-  analog: { color: '#888', fontSize: 13, marginBottom: 4 },
+  horoscopeNote: { color: '#666', fontSize: 12, marginTop: 20, textAlign: 'center' },
   elementRow: { flexDirection: 'row' },
   element: { color: '#666', fontSize: 12 },
   closeButton: { padding: 4 },

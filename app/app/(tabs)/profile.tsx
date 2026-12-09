@@ -193,18 +193,17 @@ export default function ProfileScreen() {
 
       {primarySign && (
         <View style={styles.cosmosSection}>
-          <Text style={styles.cosmosTitle}>My Digital Cosmos</Text>
+          <Text style={styles.cosmosTitle}>Horoscope Corner</Text>
 
           <View style={[styles.signCard, { borderColor: primarySign.color }]}>
             <Text style={styles.signSymbol}>{primarySign.symbol}</Text>
             <Text style={[styles.signName, { color: primarySign.color }]}>{primarySign.name}</Text>
-            <Text style={styles.signAnalog}>Digital {primarySign.traditional_analog}</Text>
             <Text style={styles.signTagline}>{primarySign.tagline}</Text>
           </View>
 
           {horoscope && (
             <View style={styles.card}>
-              <Text style={styles.label}>This Week's Reading</Text>
+              <Text style={styles.label}>This Week's Horoscope</Text>
               <Text style={styles.horoscopeText}>{toOutletNames(horoscope.content)}</Text>
               <View style={styles.themes}>
                 {horoscope.themes.map((t) => (
@@ -304,7 +303,6 @@ const styles = StyleSheet.create({
   },
   signSymbol: { fontSize: 48, marginBottom: 8 },
   signName: { fontSize: 24, fontWeight: '800', marginBottom: 4 },
-  signAnalog: { color: '#888', fontSize: 13, marginBottom: 8 },
   signTagline: { color: '#ccc', fontSize: 15, fontStyle: 'italic', textAlign: 'center' },
   affinityRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   affinitySymbol: { fontSize: 20, marginRight: 10 },

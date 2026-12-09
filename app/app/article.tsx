@@ -368,7 +368,7 @@ export default function ArticleScreen() {
             {sign && contentId && (
               <TouchableOpacity style={[styles.lensButton, { borderColor: sign.color }]} onPress={handleLensOpen}>
                 <Text style={styles.lensButtonSymbol}>{sign.symbol}</Text>
-                <Text style={[styles.lensButtonText, { color: sign.color }]}>{dropThe(sign.name)} View</Text>
+                <Text style={[styles.lensButtonText, { color: sign.color }]}>Editor's Note</Text>
               </TouchableOpacity>
             )}
             {take && sign && (
@@ -436,7 +436,7 @@ export default function ArticleScreen() {
               <View style={styles.lensSheetHeader}>
                 <Text style={styles.lensSheetSymbol}>{sign?.symbol}</Text>
                 <Text style={[styles.lensSheetTitle, { color: sign?.color ?? '#9b59b6' }]}>
-                  {sign ? `${dropThe(sign.name)} View` : ''}
+                  {sign ? `${sign.name} · Editor's Note` : ''}
                 </Text>
               </View>
               {lensLoading || !lensText ? (
@@ -466,7 +466,7 @@ export default function ArticleScreen() {
                 disabled={!lensText}
                 onPress={() => lensText && presentShareOptions(
                   {
-                    headline: sign ? `${dropThe(sign.name)} View` : 'Lens',
+                    headline: sign ? `${sign.name} · Editor's Note` : "Editor's Note",
                     summary: description || undefined,
                     body: lensText.intro + '\n\n' + lensText.bullets.map((b) => `• ${b}`).join('\n'),
                     url: url as string,

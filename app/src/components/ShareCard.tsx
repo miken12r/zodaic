@@ -35,10 +35,13 @@ export default function ShareCard({ share, onPress, onPressSign, onPressUser, sh
   const sharerSign = share.profile?.primary_zodaic_sign_id ? SIGN_BY_ID[share.profile.primary_zodaic_sign_id] : null
   const sharerName = share.profile?.display_name ?? share.profile?.username ?? 'Someone'
 
-  // Article shares carry an auto-generated "<title> is <sign> energy." message that
-  // only repeats the title — show the message only when it says something else.
-  const autoMessage = contentItem && sign ? `${contentItem.title}, filed under ${sign.name}.` : null
-  const message = share.message && share.message !== autoMessage ? share.message : null
+  // Article shares carry an auto-generated "<title>, filed under <outlet>." message
+  // (older shares: "<title> is <sign> energy.") that only repeats the title — show
+  // the message only when it says something else.
+  const autoMessages = contentItem && sign
+    ? [`${contentItem.title}, filed under ${sign.name}.`, `${contentItem.title} is ${sign.legacy_name} energy.`]
+    : []
+  const message = share.message && !autoMessages.includes(share.message) ? share.message : null
 
   const title = isTake && share.sign_take ? share.sign_take.headline : contentItem?.title
   const body = isTake && share.sign_take ? share.sign_take.blurb : contentItem?.description

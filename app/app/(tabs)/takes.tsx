@@ -103,7 +103,7 @@ export default function TakesScreen() {
       <View style={styles.screen}>
         <View style={styles.fixedHeader}>
           <Text style={styles.title}>Hot Takes</Text>
-          <Text style={styles.subtitle}>Every sign has an opinion. Some more than others.</Text>
+          <Text style={styles.subtitle}>Twelve columnists, one news cycle. Some louder than others.</Text>
         </View>
         <FlatList
           style={styles.container}

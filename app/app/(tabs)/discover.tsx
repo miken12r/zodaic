@@ -217,7 +217,6 @@ export default function DiscoverScreen() {
             <Text style={styles.signSymbol}>{sign.symbol}</Text>
             <Text style={[styles.signName, { color: sign.color }]}>{sign.name} ›</Text>
           </TouchableOpacity>
-          <Text style={styles.signAnalog}>Digital {sign.traditional_analog}</Text>
           <Text style={styles.signTagline}>{sign.tagline}</Text>
 
           <View style={styles.divider} />
@@ -271,7 +270,7 @@ export default function DiscoverScreen() {
           {filteredLoading ? (
             <ActivityIndicator color="#9b59b6" style={{ marginTop: 16 }} />
           ) : filteredUrls.length === 0 ? (
-            <Text style={styles.filteredEmpty}>No high-confidence sites found for this sign yet. Classify more URLs!</Text>
+            <Text style={styles.filteredEmpty}>No high-confidence sites found for this outlet yet. Paste more links in Sites!</Text>
           ) : (
             filteredUrls.map((item) => (
               // Opens the article directly, like stories everywhere else; this used to
@@ -392,7 +391,6 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#2a2a3e', marginVertical: 16 },
   signSymbol: { fontSize: 40, textAlign: 'center', marginBottom: 8 },
   signName: { fontSize: 22, fontWeight: '800', textAlign: 'center', marginBottom: 4 },
-  signAnalog: { color: '#888', fontSize: 13, textAlign: 'center', marginBottom: 6 },
   signTagline: { color: '#ccc', fontSize: 14, fontStyle: 'italic', textAlign: 'center' },
   description: { color: '#bbb', fontSize: 14, lineHeight: 22, marginBottom: 16 },
   confidence: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
