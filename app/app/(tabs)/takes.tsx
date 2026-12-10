@@ -71,7 +71,7 @@ export default function TakesScreen() {
       <TouchableOpacity style={styles.card} onPress={() => handlePress(item)} activeOpacity={0.8}>
         <View style={styles.cardHeaderRow}>
           <TouchableOpacity style={styles.signBadge} onPress={() => setSelectedSignId(item.zodaic_sign_id)}>
-            <Text style={[styles.signBadgeText, { color: sign?.color }]}>{persona ? `${persona.avatar} ${persona.displayName} · ${sign?.name}` : `${sign?.symbol} ${sign?.name}`} ›</Text>
+            <Text style={[styles.signBadgeText, { color: sign?.color }]}>{persona ? `${persona.avatar} ${sign?.name} · ${persona.column}` : `${sign?.symbol} ${sign?.name}`} ›</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.shareIconButton}
@@ -85,6 +85,7 @@ export default function TakesScreen() {
           </TouchableOpacity>
         </View>
         <Text style={styles.headline}>{item.headline}</Text>
+        {persona ? <Text style={styles.byline}>By {persona.fullName}</Text> : null}
         <Text style={styles.blurb}>{item.blurb}</Text>
       </TouchableOpacity>
     )
@@ -144,7 +145,8 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', marginLeft: 8,
   },
   shareIconText: { color: '#ccc', fontSize: 14, fontWeight: '700' },
-  headline: { color: '#fff', fontSize: 17, fontWeight: '800', lineHeight: 23, marginBottom: 6 },
+  headline: { color: '#fff', fontSize: 17, fontWeight: '800', lineHeight: 23, marginBottom: 4 },
+  byline: { color: '#888', fontSize: 12, fontStyle: 'italic', marginBottom: 6 },
   blurb: { color: '#aaa', fontSize: 14, lineHeight: 20 },
   empty: { padding: 40, alignItems: 'center' },
   emptyText: { color: '#555', fontSize: 14, textAlign: 'center' },

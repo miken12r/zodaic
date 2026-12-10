@@ -57,7 +57,7 @@ export default function ShareCard({ share, onPress, onPressSign, onPressUser, sh
         ) : null}
         <Text style={styles.attributionLabel}>
           {showAuthor ? 'shared' : 'Shared'}
-          {isTake && persona ? ` ${persona.displayName}'s take` : ''} · {timeAgo(share.created_at)}
+          {isTake && persona ? ` ${persona.fullName}'s take` : ''} · {timeAgo(share.created_at)}
         </Text>
       </View>
       {message ? <Text style={styles.message}>“{message}”</Text> : null}
@@ -75,11 +75,12 @@ export default function ShareCard({ share, onPress, onPressSign, onPressUser, sh
             {sign && (
               <TouchableOpacity style={styles.signBadge} onPress={() => onPressSign?.(sign.id)}>
                 <Text style={[styles.signText, { color: sign.color }]}>
-                  {isTake && persona ? `${persona.avatar} ${persona.displayName} · ${sign.name}` : `${sign.symbol} ${sign.name}`} ›
+                  {isTake && persona ? `${persona.avatar} ${sign.name} · ${persona.column}` : `${sign.symbol} ${sign.name}`} ›
                 </Text>
               </TouchableOpacity>
             )}
             <Text style={styles.title} numberOfLines={2}>{title}</Text>
+            {isTake && persona ? <Text style={styles.byline}>By {persona.fullName}</Text> : null}
             {body ? <Text style={styles.description} numberOfLines={2}>{body}</Text> : null}
           </View>
         </TouchableOpacity>
@@ -113,6 +114,7 @@ const styles = StyleSheet.create({
   signBadge: { marginBottom: 4 },
   signText: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
   title: { color: '#fff', fontSize: 14, fontWeight: '700', lineHeight: 20, marginBottom: 4 },
+  byline: { color: '#888', fontSize: 11, fontStyle: 'italic', marginBottom: 4 },
   description: { color: '#888', fontSize: 12, lineHeight: 17 },
   textCard: { backgroundColor: '#1a1a2e', borderRadius: 16, padding: 14, borderLeftWidth: 3, borderLeftColor: '#9b59b6' },
 })
