@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="app/assets/icon.png" width="120"
+       alt="ZodAIc app icon: a compass star inside a dial of 12 marks, one in red, on newsprint">
+</p>
+
 # ZodAIc
 
 **Read the news through twelve AI voices.**
@@ -67,7 +72,7 @@ zodaic/
 │   │       ├── feed.tsx             # Webstrology: daily news-driven compatibility reading; Seek/Avoid open Ask a voice
 │   │       ├── discover.tsx         # Networking: find people, shared stories
 │   │       └── profile.tsx          # Birth date → sign, follow counts, feed settings
-│   ├── assets/                      # icon.png, splash.png, adaptive-icon.png — faceted-star app icon and splash
+│   ├── assets/                      # icon.png, splash.png, adaptive-icon.png — dial-on-newsprint app icon and splash
 │   └── src/
 │       ├── components/              # ShareCard, SignDetailModal, UserProfileSheet, VoicePicker, FeedSettings
 │       ├── constants/
