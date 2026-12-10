@@ -16,8 +16,8 @@ interface Props {
   ScrollComponent?: ComponentType<ScrollViewProps>
 }
 
-// Horizontal row of the 12 persona voices, used by "Ask another voice" on the
-// article screen and "Ask a voice" in Sites.
+// Horizontal row of the 12 persona voices, used by "Ask another columnist" on the
+// article screen and "Ask a columnist" in Sites.
 export default function VoicePicker({ selectedId, onSelect, userSignId, leadingIds = [], ScrollComponent = ScrollView }: Props) {
   const lead = [...leadingIds, ...(userSignId ? [userSignId] : [])]
   const ordered = [

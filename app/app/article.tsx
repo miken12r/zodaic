@@ -98,7 +98,7 @@ export default function ArticleScreen() {
     takeId: string
     takeHeadline: string
     takeBlurb: string
-    // Persona to open the Hot Take sheet with on arrival (from Sites' Ask a voice).
+    // Persona to open the Hot Take sheet with on arrival (from Sites' Ask a columnist).
     voice: string
     // '1' when Sites already saved this article to the user's feed.
     shared: string
@@ -120,7 +120,7 @@ export default function ArticleScreen() {
     takeId && takeHeadline && takeBlurb ? { id: takeId as string, headline: takeHeadline as string, blurb: takeBlurb as string } : null
   )
   const [takeSheetVisible, setTakeSheetVisible] = useState(false)
-  // "Ask another voice": any of the 12 personas can take on this article, not just
+  // "Ask another columnist": any of the 12 personas can take on this article, not just
   // the article's own sign. Takes are stored per (article, sign), so other voices'
   // takes are fetched/generated on demand and cached here for this screen.
   const [voiceSignId, setVoiceSignId] = useState<number | null>(null)
@@ -161,7 +161,7 @@ export default function ArticleScreen() {
     })
   }, [])
 
-  // Arriving from "Ask a voice": open the Hot Take sheet on the asked persona.
+  // Arriving from "Ask a columnist": open the Hot Take sheet on the asked persona.
   useEffect(() => {
     const id = voice ? parseInt(voice as string) : NaN
     if (!contentId || !Number.isInteger(id)) return
@@ -180,7 +180,7 @@ export default function ArticleScreen() {
       const r = await getOrGenerateSignTake({ content_id: contentId as string, zodaic_sign_id: id })
       setOtherVoiceTakes((prev) => ({ ...prev, [id]: { id: r.id, headline: r.headline, blurb: r.blurb } }))
     } catch {
-      Alert.alert('Error', `Couldn't get ${PERSONA_BY_SIGN_ID[id]?.displayName ?? 'that voice'}'s take. Try again.`)
+      Alert.alert('Error', `Couldn't get ${PERSONA_BY_SIGN_ID[id]?.displayName ?? 'that columnist'}'s take. Try again.`)
       // Fall back to the article's own voice, unless the user already moved on.
       if (latestVoiceRequest.current === id) setVoiceSignId(null)
     } finally {
@@ -506,7 +506,7 @@ export default function ArticleScreen() {
               {!shownTake ? (
                 <View style={styles.lensSpinner}>
                   <ActivityIndicator color={shownSign?.color ?? '#9b59b6'} />
-                  <Text style={styles.lensSpinnerText}>{shownPersona?.displayName ?? 'This voice'} is reading the article…</Text>
+                  <Text style={styles.lensSpinnerText}>{shownPersona?.displayName ?? 'This columnist'} is reading the article…</Text>
                 </View>
               ) : (
                 <GHScrollView
@@ -518,7 +518,7 @@ export default function ArticleScreen() {
                 </GHScrollView>
               )}
 
-              <Text style={styles.voicePickerLabel}>Ask another voice</Text>
+              <Text style={styles.voicePickerLabel}>Ask another columnist</Text>
               <VoicePicker
                 selectedId={shownSignId}
                 onSelect={selectVoice}

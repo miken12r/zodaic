@@ -69,7 +69,7 @@ export default function PortAilsScreen() {
     })
   }, []))
 
-  // Seek/Avoid open Sites → Ask a voice with the reading's voice and search terms.
+  // Seek/Avoid open Sites → Ask a columnist with the reading's voice and search terms.
   // Older readings have no topic: use the sign the advice names (or the reader's
   // own) and leave the search for them to type.
   function handleAdviceTap(advice: string, topic: ReadingTopic | null) {
@@ -127,13 +127,13 @@ export default function PortAilsScreen() {
         <TouchableOpacity onPress={() => handleAdviceTap(portails.best_advice, portails.best_topic)}>
           <Text style={styles.adviceLabel}>✦ Seek</Text>
           <Text style={styles.adviceText}>{toOutletNames(portails.best_advice)}</Text>
-          <Text style={styles.adviceHint}>Ask a voice ›</Text>
+          <Text style={styles.adviceHint}>Ask a columnist ›</Text>
         </TouchableOpacity>
         <View style={styles.adviseDivider} />
         <TouchableOpacity onPress={() => handleAdviceTap(portails.avoid_advice, portails.avoid_topic)}>
           <Text style={styles.adviceLabel}>✕ Avoid</Text>
           <Text style={styles.adviceText}>{toOutletNames(portails.avoid_advice)}</Text>
-          <Text style={styles.adviceHint}>Ask a voice ›</Text>
+          <Text style={styles.adviceHint}>Ask a columnist ›</Text>
         </TouchableOpacity>
       </View>
 

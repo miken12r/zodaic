@@ -27,8 +27,8 @@ thing, and noticing how your own reading is shaped by the outlets you trust.
   outlet, which you pick when you sign up.
 - **Takes.** Each columnist's headline and short reaction to the stories on their beat.
 - **Editor's Note.** Open any story in reader mode with a columnist's note, and
-  tap "Ask another voice" to hear a different take.
-- **Sites.** "Ask a voice": pick a columnist and a topic, and they find fresh stories
+  tap "Ask another columnist" to hear a different take.
+- **Sites.** "Ask a columnist": choose who to ask and a topic, and they find fresh stories
   with web search. Or paste a link to see which outlet it belongs to.
 - **Networking.** Find other readers and see the stories they share.
 - **Webstrology.** Every paper has a horoscope page. Ours is a daily reading built from
@@ -49,11 +49,11 @@ Built solo as a hands-on exploration of applied AI, with production-minded safeg
 - **AI pipeline.** Hourly news ingestion; Claude assigns each story to an outlet, and
   that outlet's columnist writes a take, with the model matched to the task (Haiku for the
   high-volume work: hourly classification, takes, and lens readings; Sonnet for one-off
-  link classification and daily Webstrology readings). "Ask a voice" uses Claude's web search
+  link classification and daily Webstrology readings). "Ask a columnist" uses Claude's web search
   tool to find fresh stories on any topic.
 - **AI guardrails.** The model decides the tone first, so stories about real harm get a
   respectful take instead of a lampoon. Facts must match the article, and only the columnist's
-  reaction is exaggerated. "Ask a voice" screens requests and declines inappropriate ones,
+  reaction is exaggerated. "Ask a columnist" screens requests and declines inappropriate ones,
   with per-user and global daily limits.
 - **Security and privacy.** Row-level security on every table: users can change only
   their own rows (profile, follows, shares), and all news and AI-generated content is
@@ -80,7 +80,7 @@ zodaic/
 │   │   └── (tabs)/                  # Main tab screens
 │   │       ├── home.tsx             # News: Top Stories ranked for your home outlet
 │   │       ├── takes.tsx            # Takes: columnists' headlines and reactions
-│   │       ├── sites.tsx            # Sites: "Ask a voice" about a topic, or classify a pasted link
+│   │       ├── sites.tsx            # Sites: "Ask a columnist" about a topic, or classify a pasted link
 │   │       ├── feed.tsx             # Webstrology: the horoscope page, a daily news-driven reading; Seek/Avoid open a search
 │   │       ├── discover.tsx         # Networking: find people, shared stories
 │   │       └── profile.tsx          # Home outlet, follow counts, feed settings, Horoscope Corner
@@ -101,7 +101,7 @@ zodaic/
     ├── migrations/                  # Database schema (run in order — see Setup)
     └── functions/
         ├── _shared/                 # personas.ts (Deno mirror of the client's), generateSignTake.ts + signTakePrompt.ts (shared take generation), horoscope.ts + webstrologyPrompt.ts (horoscopes and daily Webstrology readings)
-        ├── ask-persona/             # "Ask a voice": finds recent stories on a topic via Claude web search (rate-limited)
+        ├── ask-persona/             # "Ask a columnist": finds recent stories on a topic via Claude web search (rate-limited)
         ├── classify-content/        # Claude-powered URL → outlet classifier
         ├── generate-horoscope/      # Claude-powered weekly/monthly horoscope generator
         ├── generate-portails/       # Daily Webstrology reading per sign (news-driven), stored in webstrology_readings; pg_cron-scheduled 5am Mountain

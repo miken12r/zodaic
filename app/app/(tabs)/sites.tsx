@@ -21,7 +21,7 @@ export default function SitesScreen() {
   const [classifyModalVisible, setClassifyModalVisible] = useState(false)
   const [classifyUrl, setClassifyUrl] = useState('')
   const [classifyLoading, setClassifyLoading] = useState(false)
-  // "Ask a voice" mode (default) vs. "Paste a link" mode in the + modal.
+  // "Ask a columnist" mode (default) vs. "Paste a link" mode in the + modal.
   const [addMode, setAddMode] = useState<'ask' | 'link'>('ask')
   const [askSignId, setAskSignId] = useState(1)
   const [userSignId, setUserSignId] = useState<number | null>(null)
@@ -30,7 +30,7 @@ export default function SitesScreen() {
   const [askResult, setAskResult] = useState<AskResult | null>(null)
   const [openingUrl, setOpeningUrl] = useState<string | null>(null)
   const router = useRouter()
-  // Set by Webstrology's Seek/Avoid boxes to open Ask a voice prefilled.
+  // Set by Webstrology's Seek/Avoid boxes to open Ask a columnist prefilled.
   const { askSignId: askSignParam, askQuery: askQueryParam } = useLocalSearchParams<{ askSignId?: string; askQuery?: string }>()
   // Keeps the profile load from replacing a voice Webstrology picked.
   const askPrefilled = useRef(false)
@@ -73,7 +73,7 @@ export default function SitesScreen() {
   // A classified URL opens straight into the article screen — the same view as
   // the News feed, with the {Sign} View / Hot Take sheets and Share to Feed /
   // Share Link. `voice` (from Ask) opens that persona's Hot Take right away.
-  // Articles found through Ask a voice or Paste a link are saved to the user's
+  // Articles found through Ask a columnist or Paste a link are saved to the user's
   // feed automatically; a failed save is logged but doesn't block opening.
   async function openClassified(target: string, voice?: number) {
     const item = await classifyContent(target)
@@ -126,7 +126,7 @@ export default function SitesScreen() {
     try {
       setAskResult(await askPersona(question, askSignId))
     } catch (e) {
-      Alert.alert('Ask a voice', e instanceof AskError ? e.message : 'Could not search right now. Try again.')
+      Alert.alert('Ask a columnist', e instanceof AskError ? e.message : 'Could not search right now. Try again.')
     } finally {
       setAskLoading(false)
     }
@@ -241,7 +241,7 @@ export default function SitesScreen() {
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
             <View style={[styles.modalSheet, { maxHeight: SCREEN_HEIGHT - insets.top - 40 }]}>
               <View style={styles.modalHeaderRow}>
-                <Text style={styles.modalTitle}>{addMode === 'ask' ? 'Ask a Voice' : 'Classify a Link'}</Text>
+                <Text style={styles.modalTitle}>{addMode === 'ask' ? 'Ask a Columnist' : 'Classify a Link'}</Text>
                 <TouchableOpacity onPress={() => setClassifyModalVisible(false)}>
                   <Text style={styles.closeButtonText}>✕</Text>
                 </TouchableOpacity>
@@ -250,7 +250,7 @@ export default function SitesScreen() {
               <ScrollView contentContainerStyle={styles.modalScrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <View style={styles.toggleRow}>
                   <TouchableOpacity style={[styles.toggleButton, addMode === 'ask' && styles.toggleButtonActive]} onPress={() => setAddMode('ask')}>
-                    <Text style={[styles.toggleText, addMode === 'ask' && styles.toggleTextActive]}>Ask a voice</Text>
+                    <Text style={[styles.toggleText, addMode === 'ask' && styles.toggleTextActive]}>Ask a columnist</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={[styles.toggleButton, addMode === 'link' && styles.toggleButtonActive]} onPress={() => setAddMode('link')}>
                     <Text style={[styles.toggleText, addMode === 'link' && styles.toggleTextActive]}>Paste a link</Text>
@@ -259,7 +259,7 @@ export default function SitesScreen() {
 
                 {addMode === 'ask' ? (
                   <>
-                    <Text style={styles.subtitle}>Pick a voice and a news topic. They'll find recent stories and weigh in.</Text>
+                    <Text style={styles.subtitle}>Pick a columnist and a news topic. They'll find recent stories and weigh in.</Text>
                     <VoicePicker
                       selectedId={askSignId}
                       onSelect={(id) => { setAskSignId(id); setAskResult(null) }}

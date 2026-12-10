@@ -567,7 +567,7 @@ export async function createShare(
 
 // Saves a classified article to the user's feed (as Share to Feed does), unless
 // they've already shared it, so classifying the same link twice doesn't post it
-// twice. Used by Sites' Ask a voice and Paste a link, which save automatically.
+// twice. Used by Sites' Ask a columnist and Paste a link, which save automatically.
 export async function saveArticleToFeed(userId: string, contentId: string, message: string): Promise<void> {
   const { data: existing, error } = await supabase
     .from('shares')
