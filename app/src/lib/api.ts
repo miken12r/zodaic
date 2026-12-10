@@ -175,6 +175,19 @@ const READING_STALE_MS = 24 * 60 * 60 * 1000
 // Webstrology reading re-ranks News on its next visit.
 const latestReadingStamp: Record<number, string> = {}
 
+// The home outlet most recently saved on this device (undefined = none saved this
+// session). News caches its feed per outlet; Profile notes a change here so News
+// reloads on its next visit instead of showing the old outlet from cache.
+let savedHomeOutlet: number | null | undefined
+
+export function noteHomeOutletSaved(signId: number | null) {
+  savedHomeOutlet = signId
+}
+
+export function getSavedHomeOutlet(): number | null | undefined {
+  return savedHomeOutlet
+}
+
 export function getLatestReadingStamp(zodaicSignId: number): string | null {
   return latestReadingStamp[zodaicSignId] ?? null
 }

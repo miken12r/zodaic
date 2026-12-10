@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native'
 import { supabase } from '@/lib/supabase'
 import { Profile, UserSignAffinity, Horoscope } from '@/types'
-import { fetchUserAffinities, fetchHoroscope, generateHoroscope, fetchFollowCounts, deleteAccount } from '@/lib/api'
+import { fetchUserAffinities, fetchHoroscope, generateHoroscope, fetchFollowCounts, deleteAccount, noteHomeOutletSaved } from '@/lib/api'
 import { SIGN_BY_ID, toOutletNames } from '@/constants/signs'
 import FeedSettings from '@/components/FeedSettings'
 import OutletPicker from '@/components/OutletPicker'
@@ -81,6 +81,7 @@ export default function ProfileScreen() {
         setUsername(updated.username ?? '')
         setDisplayName(updated.display_name ?? '')
         setOutletId(updated.primary_zodaic_sign_id ?? null)
+        noteHomeOutletSaved(updated.primary_zodaic_sign_id ?? null)
         setPickingOutlet(false)
         if (updated.primary_zodaic_sign_id && updated.primary_zodaic_sign_id !== profile?.primary_zodaic_sign_id) {
           let h = await fetchHoroscope(updated.primary_zodaic_sign_id)

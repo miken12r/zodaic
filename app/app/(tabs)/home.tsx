@@ -6,7 +6,7 @@ import UserProfileSheet from '@/components/UserProfileSheet'
 import ShareCard from '@/components/ShareCard'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { supabase } from '@/lib/supabase'
-import { fetchWebstrologyReading, getLatestReadingStamp, fetchHomeFeed, fetchTrendingFeed, getShareRoute, FeedItem } from '@/lib/api'
+import { fetchWebstrologyReading, getLatestReadingStamp, getSavedHomeOutlet, fetchHomeFeed, fetchTrendingFeed, getShareRoute, FeedItem } from '@/lib/api'
 import { SIGN_BY_ID, ZODAIC_SIGNS } from '@/constants/signs'
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router'
 import { loadFeedSettings, isPaywalled, FeedSettingsData, DEFAULT_FEED_SETTINGS } from '@/components/FeedSettings'
@@ -137,14 +137,18 @@ export default function HomeScreen() {
     const now = Date.now()
     const newerReading = feedCache?.signId != null && getLatestReadingStamp(feedCache.signId) !== null
       && getLatestReadingStamp(feedCache.signId) !== feedCache.readingStamp
-    if (feedCache && now - feedCache.ts < FEED_CACHE_TTL_MS && !newerReading) {
+    const savedOutlet = getSavedHomeOutlet()
+    const outletChanged = feedCache != null && savedOutlet !== undefined && savedOutlet !== feedCache.signId
+    if (feedCache && now - feedCache.ts < FEED_CACHE_TTL_MS && !newerReading && !outletChanged) {
       // Cache is fresh — restore instantly and skip the fetch
       setFeedItems(feedCache.items)
       setPrimarySignId(feedCache.signId)
       setLoading(false)
       return
     }
-    // Cache is stale or sign may have changed — fetch fresh
+    // Cache is stale or the home outlet changed — fetch fresh. A new outlet shows the
+    // spinner rather than the old outlet's feed while it loads.
+    if (outletChanged) feedCache = null
     if (!feedCache) setLoading(true)
     load()
   }, []))
