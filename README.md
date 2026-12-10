@@ -5,22 +5,34 @@
 
 # ZodAIc
 
-**Read the news through twelve AI voices.**
+**News from 12 angles.**
 
-We all read the same headlines. We don't all read them the same way. ZodAIc sorts the
-day's stories into 12 "digital signs," a playful take on the zodiac, and each sign has
-its own AI voice with its own personality, obsessions, and blind spots. Pick a story
-and see how a dreamer, an analyst, or a hype machine would read it, or ask any voice to
-weigh in on a topic you choose.
+We all read the same headlines. We don't all read them the same way. ZodAIc is a news
+reader that runs 12 AI news outlets, each with its own beat and its own opinion columnist.
+Every story lands at one outlet, and any columnist can weigh in on it: open a story and
+read it the way a data nerd, a business hawk, an investigative skeptic, or a hype machine
+would. Or ask a columnist to go find today's coverage of any topic you choose.
 
-The zodiac is just the starting point. The goal is a tool for understanding perspectives:
-how other people might see the same thing. Other frameworks, such as Myers-Briggs, are
-planned.
+The point is understanding perspectives: seeing how other people might read the same
+thing, and noticing how your own reading is shaped by the outlets you trust.
 
 <p align="center">
   <img src="docs/images/same-headline-three-voices.png" width="420"
-       alt="One story about Japan's mission to the moons of Mars, with headlines from three AI voices: Journey, Blaze, and Marina">
+       alt="One story about Japan's mission to the moons of Mars, with headlines from three AI columnists">
 </p>
+
+### How it works
+
+- **Top Stories.** The day's news, sorted onto 12 outlets and ranked for your home
+  outlet, which you pick when you sign up.
+- **Takes.** Each columnist's headline and short reaction to the stories on their beat.
+- **Editor's Note.** Open any story in reader mode with a columnist's note, and
+  tap "Ask another voice" to hear a different take.
+- **Sites.** "Ask a voice": pick a columnist and a topic, and they find fresh stories
+  with web search. Or paste a link to see which outlet it belongs to.
+- **Networking.** Find other readers and see the stories they share.
+- **Webstrology.** Every paper has a horoscope page. Ours is a daily reading built from
+  the news, with things to seek and avoid, and each tip opens a search on that topic.
 
 ## Join the beta
 
@@ -34,20 +46,20 @@ Feedback is welcome: take a screenshot in the app and tap **Share Beta Feedback*
 
 Built solo as a hands-on exploration of applied AI, with production-minded safeguards.
 
-- **AI pipeline.** Hourly news ingestion; Claude classifies each story into a sign, and
-  each sign's voice writes its take, with the model matched to the task (Haiku for the
+- **AI pipeline.** Hourly news ingestion; Claude assigns each story to an outlet, and
+  that outlet's columnist writes a take, with the model matched to the task (Haiku for the
   high-volume work: hourly classification, takes, and lens readings; Sonnet for one-off
   link classification and daily Webstrology readings). "Ask a voice" uses Claude's web search
   tool to find fresh stories on any topic.
 - **AI guardrails.** The model decides the tone first, so stories about real harm get a
-  respectful take instead of a lampoon. Facts must match the article, and only the voice's
+  respectful take instead of a lampoon. Facts must match the article, and only the columnist's
   reaction is exaggerated. "Ask a voice" screens requests and declines inappropriate ones,
   with per-user and global daily limits.
 - **Security and privacy.** Row-level security on every table: users can change only
   their own rows (profile, follows, shares), and all news and AI-generated content is
   written by server-side functions, with API keys kept off the device. Other users'
-  profiles are served through a view that exposes only public fields, so birth dates are
-  never visible to anyone else.
+  profiles are served through a view that exposes only public fields, so private details
+  are never visible to anyone else.
 - **Cost-conscious.** Free tiers wherever possible (Supabase, GNews, Expo) plus
   pay-as-you-go Claude usage.
 - **Stack.** TypeScript throughout: Expo / React Native, Supabase (Postgres, RLS, Deno
@@ -62,26 +74,26 @@ zodaic/
 ├── app/                             # Expo React Native app (iOS first)
 │   ├── app/                         # Expo Router screens
 │   │   ├── index.tsx                # Redirects to sign-in
-│   │   ├── article.tsx              # Article reader (WebView + reader mode + "Ask another voice")
-│   │   ├── setup.tsx                # First-run profile setup (username, display name, birth date)
+│   │   ├── article.tsx              # Article reader (WebView + reader mode + Editor's Note from another columnist)
+│   │   ├── setup.tsx                # First-run profile setup (username, display name, home outlet)
 │   │   ├── (auth)/sign-in.tsx       # Auth screen
 │   │   └── (tabs)/                  # Main tab screens
-│   │       ├── home.tsx             # News: feed ranked by sign compatibility
-│   │       ├── takes.tsx            # Takes: persona-voiced headline/blurb feed
+│   │       ├── home.tsx             # News: Top Stories ranked for your home outlet
+│   │       ├── takes.tsx            # Takes: columnists' headlines and reactions
 │   │       ├── sites.tsx            # Sites: "Ask a voice" about a topic, or classify a pasted link
-│   │       ├── feed.tsx             # Webstrology: daily news-driven compatibility reading; Seek/Avoid open Ask a voice
+│   │       ├── feed.tsx             # Webstrology: the horoscope page, a daily news-driven reading; Seek/Avoid open a search
 │   │       ├── discover.tsx         # Networking: find people, shared stories
-│   │       └── profile.tsx          # Birth date → sign, follow counts, feed settings
+│   │       └── profile.tsx          # Home outlet, follow counts, feed settings, Horoscope Corner
 │   ├── assets/                      # icon.png, splash.png, adaptive-icon.png — dial-on-newsprint app icon and splash
 │   └── src/
-│       ├── components/              # ShareCard, SignDetailModal, UserProfileSheet, VoicePicker, FeedSettings
+│       ├── components/              # OutletPicker, ShareCard, SignDetailModal, UserProfileSheet, VoicePicker, FeedSettings
 │       ├── constants/
-│       │   ├── signs.ts             # The 12 ZodAIc signs (identity: name/color/symbol)
-│       │   └── personas.ts          # Character-sheet data (voice/displayName/avatar) each sign's Hot Takes draw on
+│       │   ├── signs.ts             # The 12 outlets (code calls them signs): name, legacy_name, color, symbol, beat
+│       │   └── personas.ts          # The 12 columnists: voice, name, column, avatar
 │       ├── lib/
 │       │   ├── supabase.ts          # Supabase client
 │       │   ├── api.ts               # API calls
-│       │   ├── profileFields.ts     # Shared profile validation and date helpers
+│       │   ├── profileFields.ts     # Shared profile validation
 │       │   ├── profileStatus.ts     # Profile-completion signal for the setup redirect
 │       │   └── signTakes.ts         # Hot Takes data layer — kept separate from api.ts, see Key Decisions
 │       └── types/index.ts           # TypeScript types
@@ -90,10 +102,10 @@ zodaic/
     └── functions/
         ├── _shared/                 # personas.ts (Deno mirror of the client's), generateSignTake.ts + signTakePrompt.ts (shared take generation), horoscope.ts + webstrologyPrompt.ts (horoscopes and daily Webstrology readings)
         ├── ask-persona/             # "Ask a voice": finds recent stories on a topic via Claude web search (rate-limited)
-        ├── classify-content/        # Claude-powered URL → sign classifier
+        ├── classify-content/        # Claude-powered URL → outlet classifier
         ├── generate-horoscope/      # Claude-powered weekly/monthly horoscope generator
         ├── generate-portails/       # Daily Webstrology reading per sign (news-driven), stored in webstrology_readings; pg_cron-scheduled 5am Mountain
-        ├── generate-lens/           # "Read through [sign] eyes" article summary
+        ├── generate-lens/           # Editor's Note: a columnist's read of an article
         ├── extract-article/         # Readability-based extraction for reader mode
         ├── delete-account/          # Deletes the signed-in user's account
         ├── fetch-news/              # Hourly news ingestion (GNews free tier + Claude haiku), pg_cron-scheduled
@@ -233,22 +245,26 @@ Scan the printed QR code with your device's camera — it opens in the installed
 
 ---
 
-## The 12 ZodAIc Signs
+## The 12 Outlets and Their Columnists
 
-| Sign | Digital Analog | Traditional | Voice |
-|------|---------------|-------------|-------|
-| ⚡ The Catalyst | Breaking news, startups, viral trends | Aries | 🔥 Blaze |
-| 📚 The Archive | Encyclopedias, reference, documentation | Taurus | 🦉 Gerald |
-| 💬 The Stream | Social media, messaging, commentary | Gemini | 📱 Riley |
-| 🌙 The Sanctuary | Wellness, community, mental health | Cancer | 🧘 Sage |
-| ⭐ The Spotlight | Entertainment, celebrity, streaming | Leo | 📸 Star |
-| 🔬 The Analyst | Data, research, analytics, technical | Virgo | 🤓 Bob |
-| ⚖️ The Forum | Debate, reviews, op-eds, marketplaces | Libra | 🤝 Frank |
-| 🔦 The Depths | Investigative journalism, security research | Scorpio | 🕵️ Doug |
-| 🧭 The Explorer | Education, travel, philosophy, courses | Sagittarius | 🎒 Journey |
-| 💼 The Enterprise | Business, finance, B2B, productivity | Capricorn | 📈 Chad |
-| 🕸️ The Network | Open source, tech, decentralized | Aquarius | 🌱 Pip |
-| 🌌 The Dream | Art, music, film, spirituality | Pisces | 🐚 Marina |
+| Outlet | Beat | Columnist | Column |
+|--------|------|-----------|--------|
+| ⚡ The Flash Wire | Breaking news, startups, viral trends | 🔥 Blaze Rivera | First Draft |
+| 📚 The Standing Record | Reference, documentation, history | 🦉 Gerald Ashworth | For the Record |
+| 💬 The Feed Daily | Social media, commentary, live updates | 📱 Riley Park | Replies Open |
+| 🌙 Common Ground Weekly | Wellness, community, mental health | 🧘 Sage Holloway | Take a Breath |
+| ⭐ Marquee Tonight | Entertainment, celebrity, streaming | 📸 Star Delacroix | Main Character |
+| 🔬 The Data Desk | Data, research, fact-checking | 🤓 Bob Lindqvist | By the Numbers |
+| ⚖️ The Fair Hearing | Debate, reviews, op-eds | 🤝 Frank Okafor | On the Other Hand |
+| 🔦 Undercurrent | Investigations, security research | 🕵️ Doug Marsh | Below the Fold |
+| 🧭 Far Horizon Dispatch | Education, travel, ideas | 🎒 Juno Reyes | Field Notes |
+| 💼 The Bottom Line Journal | Business, finance, productivity | 📈 Chad Whitmore | Margin Call |
+| 🕸️ Open Commons | Open source, tech communities | 🌱 Pip Nakamura | Pull Request |
+| 🌌 The Muse Review | Art, music, film, spirituality | 🐚 Marina Vale | Late Light |
+
+Outlet and columnist names are working titles and may change before launch. Each outlet
+also maps to a zodiac sign, which appears only on the horoscope pages (Webstrology and
+the Profile's Horoscope Corner).
 
 ---
 
@@ -261,3 +277,4 @@ Scan the printed QR code with your device's camera — it opens in the installed
 - **Custom EAS dev client over Expo Go** — Expo Go only supports the latest SDK, so it broke device testing outright the first time Expo shipped a new one. A dev client we control costs an Apple Developer Program membership and some build setup, but decouples us from Apple's/Expo's release schedule
 - **Hot Takes built as its own module, not folded into Home** — the Takes tab may become the new home screen after UI iteration, so its table, edge functions, and client data layer (`signTakes.ts`, deliberately not added to `api.ts`) are kept separate from `home.tsx`'s code so it can be lifted out or promoted later without untangling
 - **Shared generation core for Hot Takes** — both the on-demand and batch edge functions call one `_shared/generateSignTake.ts` rather than each duplicating the Claude call, specifically to avoid repeating this codebase's existing pattern of drifting duplicate sign-trait copies across `classify-content`/`fetch-news`/`generate-lens`. Persona data itself still has two sources of truth (client `constants/personas.ts`, edge `_shared/personas.ts`) since edge functions can't import the client's path-aliased file — kept in sync by hand, not automated
+- **Outlet names are a display layer** — the app began as 12 "digital zodiac signs" and was reframed as a news reader. The database, edge-function prompts, and code still use the original sign names (`legacy_name` in `signs.ts`); the client shows outlet names and rewrites legacy names in AI-generated text at display time (`toOutletNames`). This let the new framing ship to testers without changing the server that older builds still use
