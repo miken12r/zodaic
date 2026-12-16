@@ -35,7 +35,7 @@ export default function RootLayout() {
     const userId = session?.user.id
     if (!userId) { setProfileComplete(null); return }
     let cancelled = false
-    supabase.from('profiles').select('username, display_name, birth_date').eq('id', userId).single()
+    supabase.from('profiles').select('username, display_name, primary_zodaic_sign_id').eq('id', userId).single()
       .then(({ data }) => { if (!cancelled) setProfileComplete(isProfileComplete(data)) })
     return () => { cancelled = true }
   }, [session?.user.id])

@@ -1,5 +1,6 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
+const GNEWS_COUNTRY = 'us'
 const GNEWS_CATEGORIES = ['general', 'technology', 'business', 'entertainment', 'science', 'health', 'sports', 'world', 'nation']
 
 // Press releases are marketing copy, not news — personas have nothing real to
@@ -131,9 +132,12 @@ Deno.serve(async (req) => {
     // makes ONE request and rotates through categories — that keeps all 12 signs
     // supplied (general headlines alone skew toward a few) and leaves ~76
     // requests/day of headroom. NewsAPI's free plan forbids production use.
+    // country=us keeps the feed relevant to US readers: without it, GNews mixes
+    // English-language outlets from any country. 'world' then means US outlets'
+    // world coverage. Make this configurable if ZodAIc launches outside the US.
     const category = GNEWS_CATEGORIES[new Date().getUTCHours() % GNEWS_CATEGORIES.length]
-    console.log(`Fetching GNews top headlines (category: ${category})...`)
-    const newsUrl = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=en&max=10&apikey=${gnewsKey}`
+    console.log(`Fetching GNews top headlines (category: ${category}, country: ${GNEWS_COUNTRY})...`)
+    const newsUrl = `https://gnews.io/api/v4/top-headlines?category=${category}&lang=en&country=${GNEWS_COUNTRY}&max=10&apikey=${gnewsKey}`
     const newsResponse = await fetch(newsUrl)
     if (!newsResponse.ok) {
       const err = await newsResponse.text()

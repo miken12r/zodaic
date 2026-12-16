@@ -14,7 +14,10 @@ export type ZodaicSignSlug =
 
 export interface ZodaicSign {
   id: number
+  // Outlet name shown in the app. Server prompts and AI-written text still use
+  // legacy_name (the original sign name), so match generated text against that.
   name: string
+  legacy_name: string
   slug: ZodaicSignSlug
   traditional_analog: string
   // Glyph and one-line "why this sign" for the traditional analog, so users can
@@ -76,7 +79,9 @@ export interface UserSignAffinity {
 export interface SignPersona {
   signId: number
   version: number
-  displayName: string
+  displayName: string // first name, for buttons ("Marina's Hot Take")
+  fullName: string // byline ("Marina Vale")
+  column: string // the columnist's column at their outlet ("Late Light")
   avatar: string
   voice: string
   coreObsession: string

@@ -3,7 +3,7 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, Activit
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '@/lib/supabase'
-import { fetchSites, followSite, unfollowSite, classifyContent, saveArticleToFeed, askPersona, AskError, AskResult, Site } from '@/lib/api'
+import { fetchSites, classifyContent, saveArticleToFeed, askPersona, AskError, AskResult, Site } from '@/lib/api'
 import { SIGN_BY_ID, ZODAIC_SIGNS, dropThe } from '@/constants/signs'
 import { PERSONA_BY_SIGN_ID, personaCredit } from '@/constants/personas'
 import SignDetailModal from '@/components/SignDetailModal'
@@ -17,12 +17,11 @@ export default function SitesScreen() {
   const [sites, setSites] = useState<Site[]>([])
   const [loading, setLoading] = useState(true)
   const [filterSignId, setFilterSignId] = useState<number | null>(null)
-  const [showFollowing, setShowFollowing] = useState(false)
   const [selectedSignId, setSelectedSignId] = useState<number | null>(null)
   const [classifyModalVisible, setClassifyModalVisible] = useState(false)
   const [classifyUrl, setClassifyUrl] = useState('')
   const [classifyLoading, setClassifyLoading] = useState(false)
-  // "Ask a voice" mode (default) vs. "Paste a link" mode in the + modal.
+  // "Ask a columnist" mode (default) vs. "Paste a link" mode in the + modal.
   const [addMode, setAddMode] = useState<'ask' | 'link'>('ask')
   const [askSignId, setAskSignId] = useState(1)
   const [userSignId, setUserSignId] = useState<number | null>(null)
@@ -31,7 +30,7 @@ export default function SitesScreen() {
   const [askResult, setAskResult] = useState<AskResult | null>(null)
   const [openingUrl, setOpeningUrl] = useState<string | null>(null)
   const router = useRouter()
-  // Set by Webstrology's Seek/Avoid boxes to open Ask a voice prefilled.
+  // Set by Webstrology's Seek/Avoid boxes to open Ask a columnist prefilled.
   const { askSignId: askSignParam, askQuery: askQueryParam } = useLocalSearchParams<{ askSignId?: string; askQuery?: string }>()
   // Keeps the profile load from replacing a voice Webstrology picked.
   const askPrefilled = useRef(false)
@@ -64,18 +63,6 @@ export default function SitesScreen() {
     })
   }, [filterSignId]))
 
-  async function handleFollow(site: Site) {
-    if (!userId) return
-    const next = !site.is_following
-    setSites((prev) => prev.map((s) => s.id === site.id ? { ...s, is_following: next } : s))
-    try {
-      if (next) await followSite(userId, site.id)
-      else await unfollowSite(userId, site.id)
-    } catch {
-      setSites((prev) => prev.map((s) => s.id === site.id ? { ...s, is_following: !next } : s))
-    }
-  }
-
   function handleSitePress(site: Site) {
     router.push({
       pathname: '/article',
@@ -86,14 +73,14 @@ export default function SitesScreen() {
   // A classified URL opens straight into the article screen — the same view as
   // the News feed, with the {Sign} View / Hot Take sheets and Share to Feed /
   // Share Link. `voice` (from Ask) opens that persona's Hot Take right away.
-  // Articles found through Ask a voice or Paste a link are saved to the user's
+  // Articles found through Ask a columnist or Paste a link are saved to the user's
   // feed automatically; a failed save is logged but doesn't block opening.
   async function openClassified(target: string, voice?: number) {
     const item = await classifyContent(target)
     let saved = false
     if (userId) {
       try {
-        await saveArticleToFeed(userId, item.id, `${item.title} is ${SIGN_BY_ID[item.zodaic_sign_id]?.name} energy.`)
+        await saveArticleToFeed(userId, item.id, `${item.title}, filed under ${SIGN_BY_ID[item.zodaic_sign_id]?.name}.`)
         saved = true
       } catch (e) {
         console.warn('[Sites] auto-save to feed failed', e)
@@ -139,7 +126,7 @@ export default function SitesScreen() {
     try {
       setAskResult(await askPersona(question, askSignId))
     } catch (e) {
-      Alert.alert('Ask a voice', e instanceof AskError ? e.message : 'Could not search right now. Try again.')
+      Alert.alert('Ask a columnist', e instanceof AskError ? e.message : 'Could not search right now. Try again.')
     } finally {
       setAskLoading(false)
     }
@@ -169,8 +156,6 @@ export default function SitesScreen() {
   const askPersonaInfo = PERSONA_BY_SIGN_ID[askSignId]
   const askName = askPersonaInfo?.displayName ?? dropThe(askSign.name)
 
-  const displayed = showFollowing ? sites.filter((s) => s.is_following) : sites
-
   const renderFixedHeader = () => (
     <>
       <View style={styles.headerRow}>
@@ -180,7 +165,7 @@ export default function SitesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Sign filter */}
+      {/* Outlet filter */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.signScroll} contentContainerStyle={styles.signScrollContent}>
         <TouchableOpacity
           style={[styles.signPill, !filterSignId && styles.signPillActive]}
@@ -202,21 +187,6 @@ export default function SitesScreen() {
         ))}
       </ScrollView>
 
-      {/* Following toggle */}
-      <View style={styles.toggleRow}>
-        <TouchableOpacity
-          style={[styles.toggleButton, !showFollowing && styles.toggleButtonActive]}
-          onPress={() => setShowFollowing(false)}
-        >
-          <Text style={[styles.toggleText, !showFollowing && styles.toggleTextActive]}>All Sites</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.toggleButton, showFollowing && styles.toggleButtonActive]}
-          onPress={() => setShowFollowing(true)}
-        >
-          <Text style={[styles.toggleText, showFollowing && styles.toggleTextActive]}>Following</Text>
-        </TouchableOpacity>
-      </View>
     </>
   )
 
@@ -235,12 +205,12 @@ export default function SitesScreen() {
         <FlatList
         style={styles.container}
         contentContainerStyle={styles.list}
-        data={displayed}
+        data={sites}
         keyExtractor={(s) => s.id}
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyText}>
-              {showFollowing ? 'You haven\'t followed any sites yet.' : 'No sites found.'}
+              No sites found.
             </Text>
           </View>
         }
@@ -251,14 +221,6 @@ export default function SitesScreen() {
               <View style={styles.cardHeader}>
                 <TouchableOpacity style={styles.signBadge} onPress={() => setSelectedSignId(site.zodaic_sign_id)}>
                   <Text style={[styles.signBadgeText, { color: sign?.color }]}>{sign?.symbol} {sign?.name} ›</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.followButton, site.is_following && styles.followButtonActive]}
-                  onPress={() => handleFollow(site)}
-                >
-                  <Text style={[styles.followButtonText, site.is_following && styles.followButtonTextActive]}>
-                    {site.is_following ? 'Following' : 'Follow'}
-                  </Text>
                 </TouchableOpacity>
               </View>
               <Text style={styles.siteName}>{site.name}</Text>
@@ -279,7 +241,7 @@ export default function SitesScreen() {
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
             <View style={[styles.modalSheet, { maxHeight: SCREEN_HEIGHT - insets.top - 40 }]}>
               <View style={styles.modalHeaderRow}>
-                <Text style={styles.modalTitle}>{addMode === 'ask' ? 'Ask a Voice' : 'Classify a Link'}</Text>
+                <Text style={styles.modalTitle}>{addMode === 'ask' ? 'Ask a Columnist' : 'Classify a Link'}</Text>
                 <TouchableOpacity onPress={() => setClassifyModalVisible(false)}>
                   <Text style={styles.closeButtonText}>✕</Text>
                 </TouchableOpacity>
@@ -288,7 +250,7 @@ export default function SitesScreen() {
               <ScrollView contentContainerStyle={styles.modalScrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <View style={styles.toggleRow}>
                   <TouchableOpacity style={[styles.toggleButton, addMode === 'ask' && styles.toggleButtonActive]} onPress={() => setAddMode('ask')}>
-                    <Text style={[styles.toggleText, addMode === 'ask' && styles.toggleTextActive]}>Ask a voice</Text>
+                    <Text style={[styles.toggleText, addMode === 'ask' && styles.toggleTextActive]}>Ask a columnist</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={[styles.toggleButton, addMode === 'link' && styles.toggleButtonActive]} onPress={() => setAddMode('link')}>
                     <Text style={[styles.toggleText, addMode === 'link' && styles.toggleTextActive]}>Paste a link</Text>
@@ -297,13 +259,13 @@ export default function SitesScreen() {
 
                 {addMode === 'ask' ? (
                   <>
-                    <Text style={styles.subtitle}>Pick a voice and a news topic. They'll find recent stories and weigh in.</Text>
+                    <Text style={styles.subtitle}>Pick a columnist and a news topic. They'll find recent stories and weigh in.</Text>
                     <VoicePicker
                       selectedId={askSignId}
                       onSelect={(id) => { setAskSignId(id); setAskResult(null) }}
                       userSignId={userSignId}
                     />
-                    <Text style={styles.askCredit}>{askName} · {personaCredit(askSign)}</Text>
+                    <Text style={styles.askCredit}>{askPersonaInfo?.fullName ?? askName} · {personaCredit(askSign)}</Text>
                     <View style={styles.inputRow}>
                       <TextInput
                         style={styles.input}
@@ -368,7 +330,7 @@ export default function SitesScreen() {
                   </>
                 ) : (
                   <>
-                    <Text style={styles.subtitle}>Enter any URL to reveal its ZodAIc sign.</Text>
+                    <Text style={styles.subtitle}>Paste any link to see which outlet it belongs to.</Text>
                     <View style={styles.inputRow}>
                       <TextInput
                         style={styles.input}
@@ -389,7 +351,7 @@ export default function SitesScreen() {
                     {classifyLoading && (
                       <View style={styles.loadingCard}>
                         <ActivityIndicator color="#9b59b6" size="large" />
-                        <Text style={styles.loadingText}>Reading the digital stars...</Text>
+                        <Text style={styles.loadingText}>Checking the wires...</Text>
                       </View>
                     )}
                   </>
@@ -420,6 +382,11 @@ const styles = StyleSheet.create({
   },
   addButtonText: { color: '#fff', fontSize: 20, fontWeight: '700', marginTop: -2 },
   signScroll: { marginHorizontal: -16, marginBottom: 12 },
+  toggleRow: { flexDirection: 'row', backgroundColor: '#1a1a2e', borderRadius: 12, padding: 4, marginBottom: 16 },
+  toggleButton: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 10 },
+  toggleButtonActive: { backgroundColor: '#9b59b6' },
+  toggleText: { color: '#555', fontSize: 13, fontWeight: '700' },
+  toggleTextActive: { color: '#fff' },
   signScrollContent: { paddingHorizontal: 16, gap: 8 },
   signPill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -430,24 +397,12 @@ const styles = StyleSheet.create({
   signPillEmoji: { fontSize: 13 },
   signPillText: { color: '#888', fontSize: 12, fontWeight: '600' },
   signPillTextActive: { color: '#9b59b6' },
-  toggleRow: { flexDirection: 'row', backgroundColor: '#1a1a2e', borderRadius: 12, padding: 4, marginBottom: 16 },
-  toggleButton: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 10 },
-  toggleButtonActive: { backgroundColor: '#9b59b6' },
-  toggleText: { color: '#555', fontSize: 13, fontWeight: '700' },
-  toggleTextActive: { color: '#fff' },
   card: {
     backgroundColor: '#1a1a2e', borderRadius: 16, padding: 16, marginBottom: 10,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   signBadge: {},
   signBadgeText: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
-  followButton: {
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 5,
-    borderWidth: 1, borderColor: '#9b59b6',
-  },
-  followButtonActive: { backgroundColor: '#9b59b6' },
-  followButtonText: { color: '#9b59b6', fontSize: 12, fontWeight: '700' },
-  followButtonTextActive: { color: '#fff' },
   siteName: { color: '#fff', fontSize: 17, fontWeight: '800', marginBottom: 2 },
   siteUrl: { color: '#555', fontSize: 12, marginBottom: 6 },
   siteDesc: { color: '#888', fontSize: 13, lineHeight: 19 },

@@ -28,7 +28,7 @@ module.exports = {
     splash: {
       image: './assets/splash.png',
       resizeMode: 'contain',
-      backgroundColor: '#0d0d1a',
+      backgroundColor: '#F3EFE6',
     },
     ios: {
       supportsTablet: false,
@@ -40,7 +40,7 @@ module.exports = {
     android: {
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#0d0d1a',
+        backgroundColor: '#F3EFE6',
       },
       package: bundleId,
     },

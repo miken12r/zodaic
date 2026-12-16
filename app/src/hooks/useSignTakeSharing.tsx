@@ -56,7 +56,7 @@ export function useSignTakeSharing() {
 
   async function copyText(content: ShareableContent, sign?: ZodaicSign, persona?: SignPersona) {
     const summaryBlock = content.summary ? `${content.summary}\n\n⸻\n\n` : ''
-    const text = `${content.headline}\n\n${summaryBlock}${content.body}\n\n${content.url}\n\n— ${persona && sign ? `${persona.displayName}, ${personaCredit(sign)}` : sign?.name}, via ZodAIc`
+    const text = `${content.headline}\n\n${summaryBlock}${content.body}\n\n${content.url}\n\n— ${persona && sign ? `${persona.fullName}, ${personaCredit(sign)}` : sign?.name}, via ZodAIc`
     await Clipboard.setStringAsync(text)
     Alert.alert('Copied', 'Paste it anywhere — Messages, notes, wherever.')
   }
@@ -84,7 +84,7 @@ export function useSignTakeSharing() {
       >
         <Text style={styles.shareCardAvatar}>{sharing.persona?.avatar ?? sharing.sign?.symbol}</Text>
         <Text style={[styles.shareCardPersona, { color: sharing.sign?.color ?? '#9b59b6' }]}>
-          {sharing.persona?.displayName ?? sharing.sign?.name}
+          {sharing.persona?.fullName ?? sharing.sign?.name}
         </Text>
         {sharing.persona && sharing.sign ? (
           <Text style={styles.shareCardCredit}>{personaCredit(sharing.sign)}</Text>
@@ -95,7 +95,7 @@ export function useSignTakeSharing() {
         ) : null}
         <Text style={styles.shareCardBlurb}>{sharing.content.body}</Text>
         <View style={styles.shareCardFooter}>
-          <Text style={styles.shareCardFooterText}>ZodAIc · your horoscope has opinions</Text>
+          <Text style={styles.shareCardFooterText}>ZodAIc · the news, from 12 angles</Text>
           <Text style={styles.shareCardFooterUrl} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {sharing.content.url}
           </Text>

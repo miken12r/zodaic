@@ -6,7 +6,7 @@ import UserProfileSheet from '@/components/UserProfileSheet'
 import ShareCard from '@/components/ShareCard'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { supabase } from '@/lib/supabase'
-import { fetchWebstrologyReading, getLatestReadingStamp, fetchHomeFeed, fetchTrendingFeed, getShareRoute, FeedItem } from '@/lib/api'
+import { fetchWebstrologyReading, getLatestReadingStamp, getSavedHomeOutlet, fetchHomeFeed, fetchTrendingFeed, getShareRoute, FeedItem } from '@/lib/api'
 import { SIGN_BY_ID, ZODAIC_SIGNS } from '@/constants/signs'
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router'
 import { loadFeedSettings, isPaywalled, FeedSettingsData, DEFAULT_FEED_SETTINGS } from '@/components/FeedSettings'
@@ -137,14 +137,18 @@ export default function HomeScreen() {
     const now = Date.now()
     const newerReading = feedCache?.signId != null && getLatestReadingStamp(feedCache.signId) !== null
       && getLatestReadingStamp(feedCache.signId) !== feedCache.readingStamp
-    if (feedCache && now - feedCache.ts < FEED_CACHE_TTL_MS && !newerReading) {
+    const savedOutlet = getSavedHomeOutlet()
+    const outletChanged = feedCache != null && savedOutlet !== undefined && savedOutlet !== feedCache.signId
+    if (feedCache && now - feedCache.ts < FEED_CACHE_TTL_MS && !newerReading && !outletChanged) {
       // Cache is fresh — restore instantly and skip the fetch
       setFeedItems(feedCache.items)
       setPrimarySignId(feedCache.signId)
       setLoading(false)
       return
     }
-    // Cache is stale or sign may have changed — fetch fresh
+    // Cache is stale or the home outlet changed — fetch fresh. A new outlet shows the
+    // spinner rather than the old outlet's feed while it loads.
+    if (outletChanged) feedCache = null
     if (!feedCache) setLoading(true)
     load()
   }, []))
@@ -203,9 +207,9 @@ export default function HomeScreen() {
 
   const renderFixedHeader = () => (
     <>
-      <Text style={styles.title}>Sign Talk</Text>
+      <Text style={styles.title}>Top Stories</Text>
       <TouchableOpacity style={styles.headerRow} onPress={() => router.push('/(tabs)/profile')}>
-        <Text style={styles.headerLabel}>Your sign: </Text>
+        <Text style={styles.headerLabel}>Home outlet: </Text>
         {primarySign ? (
           <>
             <Text style={styles.headerSymbol}>{primarySign.symbol}</Text>
@@ -217,7 +221,7 @@ export default function HomeScreen() {
       </TouchableOpacity>
       <View style={styles.headerSubtitleRow}>
         <Text style={styles.headerSubtitle}>
-          {primarySign ? 'Stories ranked by your sign compatibility' : 'Showing trending stories across all signs'}
+          {primarySign ? `Stories ranked for ${primarySign.name} readers` : 'Showing trending stories from every outlet'}
         </Text>
         {primarySign && (
           <TouchableOpacity onPress={() => setExplainerVisible(true)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -229,10 +233,10 @@ export default function HomeScreen() {
       <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
         <Text style={styles.filterButtonText}>
           {filterSignIds.size === 0
-            ? 'All Signs'
+            ? 'All Outlets'
             : filterSignIds.size === 1
             ? SIGN_BY_ID[[...filterSignIds][0]]?.name
-            : `${filterSignIds.size} Signs`}
+            : `${filterSignIds.size} Outlets`}
         </Text>
         {filterSignIds.size > 0 && (
           <TouchableOpacity onPress={() => setFilterSignIds(new Set())} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -247,9 +251,9 @@ export default function HomeScreen() {
   const renderListHeader = () => (
     !primarySign ? (
       <TouchableOpacity style={styles.setupBanner} onPress={() => router.push('/(tabs)/profile')}>
-        <Text style={styles.setupBannerTitle}>✦ Discover your digital sign</Text>
+        <Text style={styles.setupBannerTitle}>✦ Pick your home outlet</Text>
         <Text style={styles.setupBannerBody}>
-          Add your birth date to unlock a personalized feed ranked by your sign's compatibility.
+          Choose the outlet whose take you want first, and your feed is ranked to match.
         </Text>
         <Text style={styles.setupBannerCta}>Set up profile →</Text>
       </TouchableOpacity>
@@ -332,7 +336,7 @@ export default function HomeScreen() {
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#9b59b6" size="large" />
-        <Text style={styles.loadingText}>Aligning the digital stars...</Text>
+        <Text style={styles.loadingText}>Checking the wires...</Text>
       </View>
     )
   }
@@ -352,7 +356,7 @@ export default function HomeScreen() {
             <View style={styles.empty}>
               <Text style={styles.emptyText}>
                 {primarySign
-                  ? 'No content for this sign yet — try another or pull to refresh.'
+                  ? 'No stories from this outlet yet — try another or pull to refresh.'
                   : 'No trending content yet — check back soon.'}
               </Text>
             </View>
@@ -377,13 +381,13 @@ export default function HomeScreen() {
             <View style={[styles.explainerSheet, primarySign ? { borderTopColor: primarySign.color } : {}]}>
               <Text style={styles.explainerTitle}>How your feed works</Text>
               <Text style={styles.explainerBody}>
-                Every story in your feed is classified into one of the 12 ZodAIc signs based on its content and energy.
+                Every story is filed under one of 12 outlets, based on what it covers and how it's told.
               </Text>
               <Text style={styles.explainerBody}>
-                Stories are ranked by how compatible each sign is with yours — so content that resonates with {primarySign?.name} energy rises to the top.
+                Stories are ranked by how well each outlet fits {primarySign?.name}, your home outlet, so the coverage its readers would pick rises to the top.
               </Text>
               <Text style={styles.explainerBody}>
-                Tap any sign badge on a story to learn more about that sign. Use the filter to focus on specific signs.
+                Tap any outlet on a story to learn more about it. Use the filter to focus on specific outlets.
               </Text>
               <TouchableOpacity style={[styles.explainerButton, { backgroundColor: primarySign?.color ?? '#9b59b6' }]} onPress={() => setExplainerVisible(false)}>
                 <Text style={styles.explainerButtonText}>Got it</Text>
@@ -398,7 +402,7 @@ export default function HomeScreen() {
           <TouchableOpacity activeOpacity={1} onPress={() => {}}>
           <View style={styles.modalSheet}>
             <View style={styles.modalTitleRow}>
-              <Text style={styles.modalTitle}>Filter by Sign</Text>
+              <Text style={styles.modalTitle}>Filter by Outlet</Text>
               <View style={styles.modalTitleRight}>
                 <TouchableOpacity style={styles.sortToggle} onPress={() => setFilterSortOrder((o) => o === 'desc' ? 'asc' : 'desc')}>
                   <Text style={styles.sortToggleText}>{filterSortOrder === 'desc' ? 'Best → Worst' : 'Worst → Best'}</Text>
@@ -412,7 +416,7 @@ export default function HomeScreen() {
                 onPress={() => setFilterSignIds(new Set())}
               >
                 <Text style={styles.modalSymbol}>✦</Text>
-                <Text style={styles.modalSignName}>All Signs</Text>
+                <Text style={styles.modalSignName}>All Outlets</Text>
                 {filterSignIds.size === 0 && <Text style={styles.modalCheck}>✓</Text>}
               </TouchableOpacity>
 
@@ -432,7 +436,7 @@ export default function HomeScreen() {
                   <Text style={styles.modalSymbol}>{primarySign.symbol}</Text>
                   <Text style={[styles.modalSignName, { color: primarySign.color }]}>{primarySign.name.replace('The ', '')}</Text>
                   <View style={styles.modalScoreRow}>
-                    <Text style={styles.modalYourSign}>your sign</Text>
+                    <Text style={styles.modalYourSign}>home outlet</Text>
                   </View>
                   <TouchableOpacity onPress={() => setSelectedSignId(primarySign.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Text style={styles.modalInfo}>ⓘ</Text>

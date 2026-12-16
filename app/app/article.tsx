@@ -4,7 +4,7 @@ import { ScrollView as GHScrollView } from 'react-native-gesture-handler'
 import { WebView } from 'react-native-webview'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { SIGN_BY_ID, dropThe } from '@/constants/signs'
+import { SIGN_BY_ID, dropThe, toOutletNames } from '@/constants/signs'
 import { PERSONA_BY_SIGN_ID, personaCredit } from '@/constants/personas'
 import { createShare, generateLens, extractArticle } from '@/lib/api'
 import { getOrGenerateSignTake } from '@/lib/signTakes'
@@ -98,7 +98,7 @@ export default function ArticleScreen() {
     takeId: string
     takeHeadline: string
     takeBlurb: string
-    // Persona to open the Hot Take sheet with on arrival (from Sites' Ask a voice).
+    // Persona to open the Hot Take sheet with on arrival (from Sites' Ask a columnist).
     voice: string
     // '1' when Sites already saved this article to the user's feed.
     shared: string
@@ -120,7 +120,7 @@ export default function ArticleScreen() {
     takeId && takeHeadline && takeBlurb ? { id: takeId as string, headline: takeHeadline as string, blurb: takeBlurb as string } : null
   )
   const [takeSheetVisible, setTakeSheetVisible] = useState(false)
-  // "Ask another voice": any of the 12 personas can take on this article, not just
+  // "Ask another columnist": any of the 12 personas can take on this article, not just
   // the article's own sign. Takes are stored per (article, sign), so other voices'
   // takes are fetched/generated on demand and cached here for this screen.
   const [voiceSignId, setVoiceSignId] = useState<number | null>(null)
@@ -161,7 +161,7 @@ export default function ArticleScreen() {
     })
   }, [])
 
-  // Arriving from "Ask a voice": open the Hot Take sheet on the asked persona.
+  // Arriving from "Ask a columnist": open the Hot Take sheet on the asked persona.
   useEffect(() => {
     const id = voice ? parseInt(voice as string) : NaN
     if (!contentId || !Number.isInteger(id)) return
@@ -180,7 +180,7 @@ export default function ArticleScreen() {
       const r = await getOrGenerateSignTake({ content_id: contentId as string, zodaic_sign_id: id })
       setOtherVoiceTakes((prev) => ({ ...prev, [id]: { id: r.id, headline: r.headline, blurb: r.blurb } }))
     } catch {
-      Alert.alert('Error', `Couldn't get ${PERSONA_BY_SIGN_ID[id]?.displayName ?? 'that voice'}'s take. Try again.`)
+      Alert.alert('Error', `Couldn't get ${PERSONA_BY_SIGN_ID[id]?.displayName ?? 'that columnist'}'s take. Try again.`)
       // Fall back to the article's own voice, unless the user already moved on.
       if (latestVoiceRequest.current === id) setVoiceSignId(null)
     } finally {
@@ -204,7 +204,7 @@ export default function ArticleScreen() {
         })
         if (!cancelled) {
           lensRef.current = true
-          setLensText(text)
+          setLensText(outletLens(text))
         }
       } catch {
         // silent — user can retry by tapping the button
@@ -241,7 +241,7 @@ export default function ArticleScreen() {
         characteristics: parsed,
       })
       lensRef.current = true
-      setLensText(result)
+      setLensText(outletLens(result))
     } catch {
       Alert.alert('Error', 'Could not generate lens. Try again.')
       setLensVisible(false)
@@ -281,7 +281,7 @@ export default function ArticleScreen() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not logged in')
-      await createShare(user.id, 'sign_reading', contentId, `${title} is ${sign?.name} energy.`)
+      await createShare(user.id, 'sign_reading', contentId, `${title}, filed under ${sign?.name}.`)
       setShared(true)
     } catch {
       Alert.alert('Error', 'Could not share this article.')
@@ -368,7 +368,7 @@ export default function ArticleScreen() {
             {sign && contentId && (
               <TouchableOpacity style={[styles.lensButton, { borderColor: sign.color }]} onPress={handleLensOpen}>
                 <Text style={styles.lensButtonSymbol}>{sign.symbol}</Text>
-                <Text style={[styles.lensButtonText, { color: sign.color }]}>{dropThe(sign.name)} View</Text>
+                <Text style={[styles.lensButtonText, { color: sign.color }]}>Editor's Note</Text>
               </TouchableOpacity>
             )}
             {take && sign && (
@@ -436,7 +436,7 @@ export default function ArticleScreen() {
               <View style={styles.lensSheetHeader}>
                 <Text style={styles.lensSheetSymbol}>{sign?.symbol}</Text>
                 <Text style={[styles.lensSheetTitle, { color: sign?.color ?? '#9b59b6' }]}>
-                  {sign ? `${dropThe(sign.name)} View` : ''}
+                  {sign ? `${sign.name} · Editor's Note` : ''}
                 </Text>
               </View>
               {lensLoading || !lensText ? (
@@ -466,7 +466,7 @@ export default function ArticleScreen() {
                 disabled={!lensText}
                 onPress={() => lensText && presentShareOptions(
                   {
-                    headline: sign ? `${dropThe(sign.name)} View` : 'Lens',
+                    headline: sign ? `${sign.name} · Editor's Note` : "Editor's Note",
                     summary: description || undefined,
                     body: lensText.intro + '\n\n' + lensText.bullets.map((b) => `• ${b}`).join('\n'),
                     url: url as string,
@@ -498,7 +498,7 @@ export default function ArticleScreen() {
                 <Text style={styles.lensSheetSymbol}>{shownPersona?.avatar ?? shownSign?.symbol}</Text>
                 <View style={styles.takeSheetTitleBlock}>
                   <Text style={[styles.lensSheetTitle, { color: shownSign?.color ?? '#9b59b6' }]}>
-                    {shownPersona?.displayName ?? (shownSign ? dropThe(shownSign.name) : '')}
+                    {shownPersona?.fullName ?? (shownSign ? dropThe(shownSign.name) : '')}
                   </Text>
                   {shownPersona && shownSign ? <Text style={styles.takeSheetCredit}>{personaCredit(shownSign)}</Text> : null}
                 </View>
@@ -506,7 +506,7 @@ export default function ArticleScreen() {
               {!shownTake ? (
                 <View style={styles.lensSpinner}>
                   <ActivityIndicator color={shownSign?.color ?? '#9b59b6'} />
-                  <Text style={styles.lensSpinnerText}>{shownPersona?.displayName ?? 'This voice'} is reading the article…</Text>
+                  <Text style={styles.lensSpinnerText}>{shownPersona?.displayName ?? 'This columnist'} is reading the article…</Text>
                 </View>
               ) : (
                 <GHScrollView
@@ -518,7 +518,7 @@ export default function ArticleScreen() {
                 </GHScrollView>
               )}
 
-              <Text style={styles.voicePickerLabel}>Ask another voice</Text>
+              <Text style={styles.voicePickerLabel}>Ask another columnist</Text>
               <VoicePicker
                 selectedId={shownSignId}
                 onSelect={selectVoice}
@@ -643,3 +643,8 @@ const styles = StyleSheet.create({
   lensDoneButtonDisabled: { opacity: 0.5 },
   lensDoneText: { color: '#fff', fontWeight: '700', fontSize: 15 },
 })
+
+// Lens readings are written with the original sign names; show outlet names.
+function outletLens(lens: { intro: string; bullets: string[] }): { intro: string; bullets: string[] } {
+  return { intro: toOutletNames(lens.intro), bullets: lens.bullets.map(toOutletNames) }
+}
