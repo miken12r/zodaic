@@ -1,20 +1,38 @@
 # ZodAIc
 
-iOS-first Expo React Native app that classifies news/websites into 12 "digital
-zodiac signs" and generates AI persona content (Hot Takes, Lens readings,
-compatibility readings) via Claude. Full setup, deploy steps, and the
-"Key Decisions" rationale live in `README.md` — read it before changing
-architecture.
+iOS-first Expo React Native news reader ("News from 12 angles"). It sorts news
+and websites onto 12 AI news outlets, each with an opinion columnist, and
+generates columnist content (Hot Takes, Editor's Notes, Ask a columnist) via
+Claude. Full setup, deploy steps, and the "Key Decisions" rationale live in
+`README.md` — read it before changing architecture.
 
 ## Vision
 
-ZodAIc is a **tool for understanding perspectives**: each persona reads the
-same content through a different worldview. The 12 zodiac signs are the first
-classification framework, not the point. Others (e.g. Myers-Briggs) are planned
-to better qualify online content. When touching the sign model (`signs.ts`,
-`personas.ts`, classification prompts, `zodaic_sign_id` columns), don't deepen
-zodiac-only assumptions where a framework-agnostic shape costs little. Frame
-user-facing copy around perspective-taking rather than astrology.
+ZodAIc is a **news reader and a tool for understanding perspectives**: each
+columnist reads the same story through a different worldview. It began as 12
+"digital zodiac signs"; tester research showed the mysticism hurt adoption, so
+since build 24 (merged to main 2026-12-16) signs are presented as **news
+outlets** and personas as **opinion columnists**. The zodiac appears only on
+the horoscope pages (Webstrology and the Profile's Horoscope Corner). Other
+frameworks (e.g. Myers-Briggs) may follow, so when touching the sign model
+(`signs.ts`, `personas.ts`, classification prompts, `zodaic_sign_id` columns),
+don't deepen zodiac-only assumptions where a framework-agnostic shape costs
+little. Write user-facing copy in newsroom terms (outlet, columnist, column,
+byline, home outlet), not astrology, outside the horoscope pages.
+
+## Outlet names are a display layer
+
+- Code, the DB, and edge-function prompts still say "sign" and use the original
+  sign names ("The Catalyst"). In `signs.ts`, `name` is the outlet name shown
+  to users and `legacy_name` is the original name.
+- AI-generated text still contains legacy names; the client rewrites them at
+  display time with `toOutletNames()` (`signs.ts`). Use it on any new screen
+  that shows generated text.
+- Switching the prompts to outlet names is deliberately deferred (review
+  around 2027-01-16): older TestFlight builds share the same server.
+- A user's **home outlet** is `profiles.primary_zodaic_sign_id`, chosen with
+  `OutletPicker` in setup and Profile. It replaced the birth date, which is no
+  longer collected; `public_profiles` lists profiles that have a home outlet.
 
 ## Layout
 
@@ -30,14 +48,12 @@ the source of truth:
 
 | File | Tab title |
 |---|---|
-| `home.tsx` | News (heading "Sign Talk") |
+| `home.tsx` | News (heading "Top Stories") |
 | `takes.tsx` | Takes (Hot Takes) |
 | `sites.tsx` | Sites |
 | `feed.tsx` | Webstrology (formerly PortAils) |
 | `discover.tsx` | Networking (segments: People, My Feed) |
-| `profile.tsx` | Profile — hidden from the tab bar (`href: null`); only reachable by tapping "Your sign: …" on News |
-
-The project-structure section of `README.md` still uses some old names.
+| `profile.tsx` | Profile — hidden from the tab bar (`href: null`); only reachable by tapping "Home outlet: …" on News |
 
 ## Conventions
 
@@ -50,6 +66,8 @@ The project-structure section of `README.md` still uses some old names.
 - **Personas have two copies** — `app/src/constants/personas.ts` (client) and
   `supabase/functions/_shared/personas.ts` (edge). Edge functions can't import
   the client's path-aliased file, so **edit both** when changing persona data.
+  Exception: `displayName`, `fullName`, `column`, and `avatar` are client-only
+  (bylines use `fullName` and `personaCredit()`); edge prompts never use them.
 - **Sign-trait prompt text is duplicated** across `classify-content`,
   `fetch-news`, and `generate-lens`. Keep them consistent when changing one.
 - **Claude model**: high-volume edge functions (`fetch-news`, `generate-lens`,
@@ -105,7 +123,8 @@ For UI changes, run on device with the custom dev client
 - `fetch-news`'s hourly `pg_cron` schedule exists only on the hosted project,
   not in any migration.
 - `fetch-news` uses GNews's free plan (`GNEWS_API_KEY` secret): non-commercial
-  use only, 100 requests/day, 10 articles/request, 12h delay. It makes one
+  use only, 100 requests/day, 10 articles/request, 12h delay. Headlines are
+  limited to US outlets (`GNEWS_COUNTRY = 'us'`) for US readers. It makes one
   request per hourly run, rotating categories; keep total GNews calls (incl.
   any search features) under the daily cap. A paid plan is required if ZodAIc
   ever earns revenue.
